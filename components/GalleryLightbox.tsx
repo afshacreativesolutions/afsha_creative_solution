@@ -103,29 +103,31 @@ export default function GalleryLightbox({
 
   return (
     <div>
-      {/* Category Filter Pills */}
-      <div className="scrollbar-none mb-8 flex gap-2 overflow-x-auto pb-2 sm:mb-12 sm:flex-wrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {filterList.map((cat) => {
-          const isActive = activeCategory === cat.slug;
-          return (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => {
-                setActiveCategory(cat.slug);
-                setLightboxIndex(null);
-              }}
-              className={`min-h-11 shrink-0 rounded-full border px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] transition-colors ${
-                isActive
-                  ? "border-textGold bg-textGold font-semibold text-black"
-                  : "border-white/12 text-white/60 hover:border-white/30 hover:text-white"
-              }`}
-            >
-              {cat.name}
-            </button>
-          );
-        })}
-      </div>
+      {/* Category Filter Pills (shown when gallery items exist) */}
+      {items.length > 0 && (
+        <div className="scrollbar-none mb-8 flex gap-2 overflow-x-auto pb-2 sm:mb-12 sm:flex-wrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {filterList.map((cat) => {
+            const isActive = activeCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => {
+                  setActiveCategory(cat.slug);
+                  setLightboxIndex(null);
+                }}
+                className={`min-h-11 shrink-0 rounded-full border px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                  isActive
+                    ? "border-textGold bg-textGold font-semibold text-black"
+                    : "border-white/12 text-white/60 hover:border-white/30 hover:text-white"
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Gallery Grid */}
       {filteredItems.length > 0 ? (
@@ -225,8 +227,10 @@ export default function GalleryLightbox({
           })}
         </div>
       ) : (
-        <div className="border border-white/10 py-20 text-center text-sm text-white/45">
-          No projects found in this category.
+        <div className="rounded-xl border border-white/10 bg-[#080808] px-6 py-16 text-center text-sm text-white/55">
+          {items.length === 0
+            ? "New metalwork gallery photographs will appear here as soon as projects and products are published."
+            : "No projects found in this category."}
         </div>
       )}
 
