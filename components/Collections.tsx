@@ -25,10 +25,10 @@ export const Collections = ({
       id={sectionId}
       className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-10 sm:min-h-[80vh] sm:justify-between sm:gap-10 sm:px-6 sm:py-20"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-5">
         <div className="text-center font-heading text-2xl font-light tracking-[0.01em] sm:text-4xl">
           {heading}
-          <div className="mx-auto mt-2 w-12 border-b border-gray-700" />
+          <div className=" ml-1 mt-2 w-12 border-b border-gray-700" />
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           {collection.map((item) => (
@@ -64,9 +64,9 @@ export const Collections = ({
         ))}
       </div>
 
-      <div className="flex w-full justify-center sm:w-auto">
+      <div className="sm:flex hidden w-full justify-center sm:w-auto">
         <Link
-          href={`/products?category=${selectCollecton === "Gates" ? "gates" : "railings"}&material=all`}
+          href={`/collections/${selectCollecton === "Gates" ? "gates" : "stair-railings"}`}
           className="block w-full max-w-[280px] sm:w-auto"
         >
           <AnimatedButton

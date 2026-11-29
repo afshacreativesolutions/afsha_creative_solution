@@ -1,11 +1,11 @@
-import { ImageResponse } from "next/og";
 import { getPublicCategories, getPublicProducts } from "@/lib/catalog";
 import { resolveOgPhotoDataUri } from "@/lib/og-image-loader";
+import { renderOgImageResponse } from "@/lib/og-response";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -38,7 +38,7 @@ export default async function CategoryOpenGraphImage({ params }: Props) {
 
   const photoDataUri = await resolveOgPhotoDataUri(candidateUrls, slug);
 
-  return new ImageResponse(
+  return renderOgImageResponse(
     (
       <div
         style={{
@@ -197,6 +197,6 @@ export default async function CategoryOpenGraphImage({ params }: Props) {
         </div>
       </div>
     ),
-    { ...size }
+    size
   );
 }

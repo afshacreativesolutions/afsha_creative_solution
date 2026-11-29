@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CMSPageRenderer from "@/components/cms/CMSPageRenderer";
-import { getPublicProducts } from "@/lib/catalog";
+import { getPublicCategories, getPublicProducts } from "@/lib/catalog";
 import { getCmsPageForRender, getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 import { buildCmsPageMetadata } from "@/lib/cms/seo";
 
@@ -13,9 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GalleryPage() {
-  const [page, products, siteSettings] = await Promise.all([
+  const [page, products, categories, siteSettings] = await Promise.all([
     getCmsPageForRender("/gallery"),
     getPublicProducts(),
+    getPublicCategories(),
     getPublishedCmsSiteSettings(),
   ]);
   if (!page) notFound();
@@ -24,6 +25,7 @@ export default async function GalleryPage() {
       page={page}
       context={{
         products,
+        categories,
         whatsappNumber: siteSettings.site_identity.whatsappNumber,
       }}
     />

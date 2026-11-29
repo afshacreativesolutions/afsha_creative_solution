@@ -1,13 +1,14 @@
-import { ImageResponse } from "next/og";
-import { PRODUCTION_SITE_URL, SITE_NAME, SITE_TAGLINE } from "@/lib/site-config";
+import { renderOgImageResponse } from "@/lib/og-response";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site-config";
 
 export const runtime = "nodejs";
-export const alt = "Afsha Creative Solution — Architectural Metalwork";
+export const revalidate = 300;
+export const alt = `${SITE_NAME} — Architectural Metalwork`;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function OpenGraphImage() {
-  return new ImageResponse(
+  return renderOgImageResponse(
     (
       <div
         style={{
@@ -137,6 +138,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size }
+    size
   );
 }

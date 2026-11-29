@@ -106,6 +106,11 @@ export default function ProductCategoryGridSection({
     product.categoryName?.toLowerCase().includes("gate") ||
     false;
 
+  const isRailing = (product: (typeof publicProjects)[number]) =>
+    product.categorySlug?.toLowerCase().includes("railing") ||
+    product.categoryName?.toLowerCase().includes("railing") ||
+    false;
+
   if (content.variant === "featured_carousel") {
     const featured = publicProjects.filter((product) => product.isFeatured);
     const projectRows = publicProjects.length
@@ -148,7 +153,7 @@ export default function ProductCategoryGridSection({
     const collectionRows: collectionDataType = publicProjects.length
       ? {
           Gates: publicProjects.filter(isGate).map(pickTabItem),
-          Raillings: publicProjects.filter((product) => !isGate(product)).map(pickTabItem),
+          Raillings: publicProjects.filter(isRailing).map(pickTabItem),
         }
       : fallbackCollections;
 

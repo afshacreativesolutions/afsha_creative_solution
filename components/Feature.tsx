@@ -32,7 +32,7 @@ const Feature = ({
   return (
     <section
       id={sectionId}
-      className="mx-auto flex min-h-0 max-w-7xl flex-col gap-6 px-4 py-10 sm:min-h-[75vh] sm:gap-10 sm:px-6 sm:py-20 lg:min-h-screen lg:justify-around"
+      className="mx-auto flex min-h-0 max-w-7xl border-b border-textGray/15 flex-col gap-6 px-4 py-10 sm:min-h-[75vh] sm:gap-10 sm:px-6 sm:py-15 lg:min-h-screen lg:justify-around"
     >
       <div className="flex items-end justify-between gap-4">
         <div className="font-heading text-3xl font-light tracking-[0.01em] sm:text-4xl">
@@ -81,7 +81,7 @@ const Feature = ({
       </div>
 
       {ctaLabel && (
-        <div className="flex w-full items-center justify-center pt-1 sm:w-auto">
+        <div className="w-full hidden sm:flex items-center justify-center pt-1 sm:w-auto">
           <Link href={ctaHref || "/products"}>
             <AnimatedButton text={ctaLabel} />
           </Link>

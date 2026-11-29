@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     post.content.slice(0, 160).replace(/[#*`\n]/g, " ");
 
   const canonical = post.canonical_url || `/blog/${post.slug}`;
-  const ogImage = `https://www.afshacreative.in/blog/${post.slug}/opengraph-image`;
+  const ogImage = absoluteUrl(`/blog/${post.slug}/opengraph-image`);
 
   return {
     title,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
       title,
       description,
       url: canonical,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
+      images: [{ url: ogImage, width: 1200, height: 630, type: "image/jpeg", alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",

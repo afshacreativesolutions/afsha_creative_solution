@@ -1,10 +1,21 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminAction, clearAdminSessionCache } from "@/lib/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { UploadedProductImage } from "@/lib/catalog-types";
+
+function revalidateCatalogCache() {
+  updateTag("products");
+  updateTag("categories");
+  revalidateTag("products", "max");
+  revalidateTag("categories", "max");
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/gallery");
+  revalidatePath("/categories");
+}
 
 function value(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -125,8 +136,7 @@ export async function saveProduct(formData: FormData) {
   const removedPaths = (previousImages.data ?? []).map((image) => image.storage_path).filter((path) => !retained.has(path));
   if (removedPaths.length) await supabase.storage.from("product-images").remove(removedPaths);
 
-  revalidatePath("/");
-  revalidatePath("/products");
+  revalidateCatalogCache();
   revalidatePath(`/products/${slug}`);
   if (id) redirect(`/admin/products/${saved.data.id}/edit?saved=1`);
   redirect(`/admin/products/${saved.data.id}/edit?saved=1`);
@@ -142,8 +152,7 @@ export async function deleteProduct(formData: FormData) {
   if (deleted.error) throw new Error(deleted.error.message);
   const paths = (images.data ?? []).map((image) => image.storage_path);
   if (paths.length) await supabase.storage.from("product-images").remove(paths);
-  revalidatePath("/");
-  revalidatePath("/products");
+  revalidateCatalogCache();
   redirect("/admin/products?deleted=1");
 }
 
@@ -164,8 +173,8 @@ export async function saveCategory(formData: FormData) {
     ? await supabase.from("categories").update(data).eq("id", id)
     : await supabase.from("categories").insert(data);
   if (result.error) throw new Error(result.error.message);
-  revalidatePath("/");
-  revalidatePath("/products");
+  revalidateCatalogCache();
+  revalidatePath(`/categories/${slug}`);
   revalidatePath("/admin/categories");
   redirect("/admin/categories?saved=1");
 }
@@ -177,8 +186,7 @@ export async function setCategoryActive(formData: FormData) {
   if (!id) throw new Error("Category ID is required.");
   const { error } = await supabase.from("categories").update({ is_active: active }).eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePath("/");
-  revalidatePath("/products");
+  revalidateCatalogCache();
   revalidatePath("/admin/categories");
 }
 

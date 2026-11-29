@@ -1,11 +1,11 @@
-import { ImageResponse } from "next/og";
 import { getPublicBlogPost } from "@/lib/catalog";
 import { getStaticBlogPost } from "@/lib/blog-data";
-import { SITE_NAME } from "@/lib/site-config";
+import { renderOgImageResponse } from "@/lib/og-response";
 
 export const runtime = "nodejs";
+export const revalidate = 300;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -20,7 +20,7 @@ export default async function BlogOpenGraphImage({ params }: Props) {
   const words = post?.content ? post.content.split(/\s+/).length : 600;
   const readTime = `${Math.max(1, Math.ceil(words / 200))} min read`;
 
-  return new ImageResponse(
+  return renderOgImageResponse(
     (
       <div
         style={{
@@ -151,6 +151,6 @@ export default async function BlogOpenGraphImage({ params }: Props) {
         </div>
       </div>
     ),
-    { ...size }
+    size
   );
 }

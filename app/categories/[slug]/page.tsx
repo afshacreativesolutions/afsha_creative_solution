@@ -54,6 +54,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
           url: ogImageUrl,
           width: 1200,
           height: 630,
+          type: "image/jpeg",
           alt: `${category.name} — ${SITE_NAME}`,
         },
       ],
@@ -102,13 +103,16 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
     categoryUrl: categoryPath,
   });
 
-  const categoryProducts = products.filter(
-    (product) =>
-      product.category?.slug === slug ||
+  const categoryProducts = products.filter((product) => {
+    if (product.category?.slug) {
+      return product.category.slug === slug;
+    }
+    return (
       (slug === "gates" && product.name.toLowerCase().includes("gate")) ||
       (slug === "stair-railings" && product.name.toLowerCase().includes("stair")) ||
       (slug === "balcony-railings" && product.name.toLowerCase().includes("balcony"))
-  );
+    );
+  });
 
   // Fallback visual portfolio for this category when DB products are being drafted
   const fallbackCategoryImages =

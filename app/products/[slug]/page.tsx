@@ -63,6 +63,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
           url: ogImageUrl,
           width: 1200,
           height: 630,
+          type: "image/jpeg",
           alt: product.image_alt || `${product.name} — ${SITE_NAME}`,
         },
       ],

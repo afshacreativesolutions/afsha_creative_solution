@@ -100,7 +100,7 @@ const Testimonials = ({
                   aria-label={cta.label}
                   className="inline-block"
                 >
-                  <div className="mt-4 flex justify-start sm:mt-5 sm:justify-end">
+                  <div className="mt-4 md:flex hidden justify-start sm:mt-5 sm:justify-end">
                     <AnimatedButton text={cta.label} />
                   </div>
                 </Link>

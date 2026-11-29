@@ -2,63 +2,116 @@ import GalleryLightbox, { type GalleryItem } from "@/components/GalleryLightbox"
 import LeadEnquiryForm from "@/components/lead/LeadEnquiryForm";
 import { resolveCmsImageSrc } from "@/lib/cms/media";
 import { images } from "@/utils/images";
-import type { ProductRecord } from "@/lib/catalog-types";
+import type { CategoryRecord, ProductRecord } from "@/lib/catalog-types";
 import type { GallerySectionContent } from "@/lib/cms/types";
+
+function normalizeGalleryCategorySlug(slug?: string | null): string {
+  const normalized = slug?.trim().toLowerCase() ?? "";
+  if (!normalized) return "custom-metalwork";
+  if (normalized === "main-gates") return "gates";
+  return normalized;
+}
 
 export default function GallerySection({
   content,
   products = [],
+  categories = [],
   whatsappNumber,
 }: {
   content: GallerySectionContent;
   products?: ProductRecord[];
+  categories?: CategoryRecord[];
   whatsappNumber?: string;
 }) {
   const cmsItems: GalleryItem[] = (content.items ?? []).map((item) => ({
     id: item.id,
     title: item.title,
     category: item.category,
-    categorySlug: item.categorySlug,
+    categorySlug: normalizeGalleryCategorySlug(item.categorySlug),
     material: item.material,
     description: item.description,
     image: resolveCmsImageSrc(item.image) ?? images.steel_gate.ssGate13,
     alt: item.image?.alt || item.title,
   }));
 
+  const cmsTitleSet = new Set(cmsItems.map((item) => item.title.toLowerCase()));
+
   const supabaseGalleryItems: GalleryItem[] =
     content.includeLiveProducts !== false
       ? products
-          .filter((p) => p.images.length > 0)
-          .map((product) => {
-            const primaryImage =
-              product.images.find((img) => img.is_primary) || product.images[0];
-            const isGate =
-              product.category?.slug.includes("gate") ||
-              product.name.toLowerCase().includes("gate");
-            const categorySlug = isGate
-              ? "gates"
-              : product.category?.slug || "stair-railings";
+          .filter((product) => !cmsTitleSet.has(product.name.toLowerCase()))
+          .flatMap((product) => {
+            const validImages = product.images.filter((img) => Boolean(img.url));
+            if (validImages.length === 0) return [];
 
-            return {
-              id: `supabase-${product.id}`,
-              title: product.name,
-              category: product.category?.name || "Architectural Metalwork",
-              categorySlug,
-              productSlug: product.slug,
-              material: product.materials.join(", ") || "Made to Measure",
-              description: product.short_description || product.description,
-              image: primaryImage.url || images.steel_gate.ssGate13,
-              alt: primaryImage.alt_text || product.name,
-            };
+            const categorySlug = normalizeGalleryCategorySlug(product.category?.slug);
+            const material = product.materials.join(", ") || "Made to Measure";
+            const description = product.short_description || product.description;
+
+            return validImages.map((img, index) => {
+              const designNumber = product.images.indexOf(img) + 1;
+              return {
+                id: `supabase-${product.id}-${img.id || index}`,
+                title:
+                  validImages.length > 1
+                    ? `${product.name} — Design ${String(designNumber).padStart(2, "0")}`
+                    : product.name,
+                category: product.category?.name || "Architectural Metalwork",
+                categorySlug,
+                productSlug: product.slug,
+                projectUrl: img.id
+                  ? `/products/${product.slug}/design/${img.id}`
+                  : `/products/${product.slug}`,
+                material,
+                description,
+                image: img.url!,
+                alt: img.alt_text || `${product.name} design ${designNumber}`,
+              };
+            });
           })
       : [];
 
-  const allGalleryItems = [
-    ...cmsItems,
-    ...supabaseGalleryItems.filter(
-      (dyn) => !cmsItems.some((s) => s.title.toLowerCase() === dyn.title.toLowerCase())
-    ),
-  ];
+  const allGalleryItems = [...cmsItems, ...supabaseGalleryItems];
+
+  const itemCategoryNames = new Map<string, string>();
+  for (const item of allGalleryItems) {
+    if (item.categorySlug && !itemCategoryNames.has(item.categorySlug)) {
+      itemCategoryNames.set(item.categorySlug, item.category);
+    }
+  }
+
+  const configuredFilters = content.filterCategories ?? [];
+  const filterMap = new Map<string, string>();
+  filterMap.set(
+    "all",
+    configuredFilters.find((cat) => cat.slug === "all")?.name || "All Works"
+  );
+
+  for (const cat of configuredFilters) {
+    if (cat.slug === "all") continue;
+    const slug = normalizeGalleryCategorySlug(cat.slug);
+    if (allGalleryItems.length === 0 || itemCategoryNames.has(slug)) {
+      filterMap.set(slug, cat.name);
+    }
+  }
+
+  for (const cat of categories) {
+    const slug = normalizeGalleryCategorySlug(cat.slug);
+    if (itemCategoryNames.has(slug) && !filterMap.has(slug)) {
+      filterMap.set(slug, cat.name);
+    }
+  }
+
+  for (const [slug, name] of itemCategoryNames.entries()) {
+    if (!filterMap.has(slug)) {
+      filterMap.set(slug, name);
+    }
+  }
+
+  const filterCategories = [...filterMap.entries()].map(([slug, name]) => ({
+    slug,
+    name,
+  }));
 
   return (
     <section
@@ -85,7 +138,7 @@ export default function GallerySection({
 
       <GalleryLightbox
         items={allGalleryItems}
-        categories={content.filterCategories}
+        categories={filterCategories}
         whatsappNumber={whatsappNumber}
       />
 

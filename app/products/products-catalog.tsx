@@ -55,10 +55,22 @@ export default function ProductsCatalog({
 }) {
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [activeMaterial, setActiveMaterial] = useState(initialMaterial);
-  const materials = useMemo(
-    () => [...new Set(products.flatMap((product) => product.materials))].sort(),
-    [products]
-  );
+  const materialOptions = useMemo(() => {
+    const byToken = new Map<string, string>();
+    const sortedNames = [
+      ...new Set(
+        products.flatMap((product) => product.materials).map((m) => m.trim()).filter(Boolean)
+      ),
+    ].sort();
+
+    for (const name of sortedNames) {
+      const token = filterToken(name);
+      if (!token || token === "all" || byToken.has(token)) continue;
+      byToken.set(token, name);
+    }
+
+    return [...byToken.entries()].map(([token, name]) => ({ token, name }));
+  }, [products]);
   const categoryOptions = [
     { slug: "all", name: "All work" },
     ...(categories.some((category) => category.slug === "railings")
@@ -72,8 +84,8 @@ export default function ProductsCatalog({
         const matchesCategory =
           activeCategory === "all" ||
           (activeCategory === "railings"
-            ? !product.categorySlug.toLowerCase().includes("gate") &&
-              !product.category.toLowerCase().includes("gate")
+            ? product.categorySlug.toLowerCase().includes("railing") ||
+              product.category.toLowerCase().includes("railing")
             : product.categorySlug === activeCategory);
         const matchesMaterial =
           activeMaterial === "all" ||
@@ -131,7 +143,7 @@ export default function ProductsCatalog({
         </div>
       )}
 
-      {materials.length > 0 && (
+      {materialOptions.length > 0 && (
         <div
           className="mb-8 flex flex-wrap items-center gap-2"
           aria-label="Filter products by material"
@@ -141,7 +153,7 @@ export default function ProductsCatalog({
           </span>
           {[
             { token: "all", name: "All materials" },
-            ...materials.map((name) => ({ token: filterToken(name), name })),
+            ...materialOptions,
           ].map((material) => (
             <button
               type="button"

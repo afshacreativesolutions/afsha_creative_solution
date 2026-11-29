@@ -15,6 +15,7 @@ export type GalleryItem = {
   category: string;
   categorySlug: string;
   productSlug?: string;
+  projectUrl?: string;
   material: string;
   description: string;
   image: string | StaticImageData;
@@ -27,7 +28,8 @@ const DEFAULT_CATEGORIES = [
   { slug: "stair-railings", name: "Staircase Railings" },
   { slug: "balcony-railings", name: "Balcony Railings" },
   { slug: "spiral-railings", name: "Spiral Railings" },
-  { slug: "decorative-metalwork", name: "Decorative Metalwork" },
+  { slug: "decorative-grills", name: "Decorative Grills" },
+  { slug: "custom-metalwork", name: "Custom Metalwork" },
 ];
 
 export default function GalleryLightbox({
@@ -97,7 +99,9 @@ export default function GalleryLightbox({
         intent: "gallery",
         whatsappNumber,
         projectName: currentItem.title,
-        projectUrl: currentItem.productSlug ? `/products/${currentItem.productSlug}` : "/gallery",
+        projectUrl:
+          currentItem.projectUrl ||
+          (currentItem.productSlug ? `/products/${currentItem.productSlug}` : "/gallery"),
       })
     : "";
 
@@ -135,7 +139,9 @@ export default function GalleryLightbox({
               intent: "gallery",
               whatsappNumber,
               projectName: item.title,
-              projectUrl: item.productSlug ? `/products/${item.productSlug}` : "/gallery",
+              projectUrl:
+                item.projectUrl ||
+                (item.productSlug ? `/products/${item.productSlug}` : "/gallery"),
             });
 
             return (

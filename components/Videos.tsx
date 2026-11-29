@@ -91,7 +91,7 @@ const Videos = ({
         </div>
         <div className="text-sm leading-7 text-textGray sm:text-base">{description}</div>
         {ctaLabel && (
-          <div className="flex w-full justify-center sm:w-auto">
+          <div className="md:flex hidden w-full justify-center sm:w-auto">
             <Link href={ctaHref || "/contact"}>
               <AnimatedButton text={ctaLabel} />
             </Link>

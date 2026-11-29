@@ -54,6 +54,7 @@ export function buildCmsPageMetadata(
           url: ogImageUrl,
           width: 1200,
           height: 630,
+          ...(ogImageUrl.endsWith("/opengraph-image") ? { type: "image/jpeg" } : {}),
           alt: page.og_image_alt || title,
         },
       ],

@@ -1,12 +1,22 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const SUPPORTED_IMAGE_MIME = new Set([
+const SATORI_NATIVE_MIME = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+]);
+
+const FETCHABLE_IMAGE_MIME = new Set([
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
+  "image/avif",
   "image/gif",
+  "image/tiff",
+  "application/octet-stream",
 ]);
 
 const EXT_TO_MIME: Record<string, string> = {
@@ -14,8 +24,56 @@ const EXT_TO_MIME: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".gif": "image/gif",
 };
+
+type SharpInstance = {
+  rotate: () => SharpInstance;
+  resize: (width: number, height: number, options?: Record<string, unknown>) => SharpInstance;
+  jpeg: (options?: Record<string, unknown>) => SharpInstance;
+  toBuffer: () => Promise<Buffer>;
+};
+type SharpModule = (input?: Buffer) => SharpInstance;
+
+export async function loadSharp(): Promise<SharpModule | null> {
+  try {
+    const mod = await import("sharp");
+    return (mod.default ?? mod) as unknown as SharpModule;
+  } catch {
+    return null;
+  }
+}
+
+async function normalizeBufferToSatoriDataUri(
+  buffer: Buffer,
+  rawMime: string
+): Promise<string | null> {
+  if (!buffer.byteLength) return null;
+  const mime = rawMime === "image/jpg" ? "image/jpeg" : rawMime.toLowerCase();
+
+  const sharp = await loadSharp();
+  if (sharp) {
+    try {
+      const converted = await sharp(buffer)
+        .rotate()
+        .resize(800, 800, { fit: "inside", withoutEnlargement: true })
+        .jpeg({ quality: 82, mozjpeg: true })
+        .toBuffer();
+      if (converted.byteLength > 0) {
+        return `data:image/jpeg;base64,${converted.toString("base64")}`;
+      }
+    } catch {
+      // Fall back to native Satori pass-through only if buffer is natively supported
+    }
+  }
+
+  // Satori crashes on WebP/AVIF; only pass through formats it natively supports.
+  if (!SATORI_NATIVE_MIME.has(mime)) {
+    return null;
+  }
+  return `data:${mime};base64,${buffer.toString("base64")}`;
+}
 
 const CATEGORY_FALLBACK_ASSETS: Record<string, string> = {
   gates: "steel gate/SS-MG_13.jpg",
@@ -48,19 +106,19 @@ async function fetchRemoteImageAsDataUri(url: string, timeoutMs = 4500): Promise
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      next: { revalidate: 300 },
+      cache: "no-store",
     });
     if (!res.ok) return null;
     const rawType = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const mime = rawType === "image/jpg" ? "image/jpeg" : rawType;
-    if (!SUPPORTED_IMAGE_MIME.has(mime)) {
+    if (mime && !FETCHABLE_IMAGE_MIME.has(mime)) {
       return null;
     }
     const buf = await res.arrayBuffer();
-    if (!buf.byteLength || buf.byteLength > 8 * 1024 * 1024) {
+    if (!buf.byteLength || buf.byteLength > 12 * 1024 * 1024) {
       return null;
     }
-    return `data:${mime};base64,${Buffer.from(buf).toString("base64")}`;
+    return normalizeBufferToSatoriDataUri(Buffer.from(buf), mime || "image/jpeg");
   } catch {
     return null;
   } finally {
@@ -68,17 +126,23 @@ async function fetchRemoteImageAsDataUri(url: string, timeoutMs = 4500): Promise
   }
 }
 
-async function loadLocalAssetAsDataUri(relPathFromAssets: string): Promise<string | null> {
+async function readLocalImageWithinRoot(rootDir: string, relPath: string): Promise<string | null> {
   try {
-    const absPath = path.join(process.cwd(), "assets", relPathFromAssets);
+    const baseDir = path.resolve(process.cwd(), rootDir);
+    const absPath = path.resolve(baseDir, relPath);
+    if (!absPath.startsWith(baseDir + path.sep)) return null;
     const ext = path.extname(absPath).toLowerCase();
     const mime = EXT_TO_MIME[ext];
     if (!mime) return null;
     const data = await readFile(absPath);
-    return `data:${mime};base64,${data.toString("base64")}`;
+    return normalizeBufferToSatoriDataUri(data, mime);
   } catch {
     return null;
   }
+}
+
+async function loadLocalAssetAsDataUri(relPathFromAssets: string): Promise<string | null> {
+  return readLocalImageWithinRoot("assets", relPathFromAssets);
 }
 
 export async function loadImageBufferForAssetOrRemote(
@@ -150,12 +214,25 @@ export async function resolveOgPhotoDataUri(
 ): Promise<string | null> {
   for (const url of candidateUrls) {
     if (!url || typeof url !== "string") continue;
-    if (url.startsWith("data:image/")) return url;
+    if (url.startsWith("data:image/")) {
+      const match = /^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i.exec(url);
+      if (match) {
+        const normalized = await normalizeBufferToSatoriDataUri(
+          Buffer.from(match[2], "base64"),
+          match[1]
+        );
+        if (normalized) return normalized;
+      }
+      continue;
+    }
     if (/^https?:\/\//i.test(url)) {
       const remoteDataUri = await fetchRemoteImageAsDataUri(url);
       if (remoteDataUri) return remoteDataUri;
     } else if (url.startsWith("/")) {
-      const localFromPublic = await loadLocalAssetAsDataUri(url.replace(/^\/+/, ""));
+      const rel = url.replace(/^\/+/, "");
+      const localFromAssets = await loadLocalAssetAsDataUri(rel);
+      if (localFromAssets) return localFromAssets;
+      const localFromPublic = await readLocalImageWithinRoot("public", rel);
       if (localFromPublic) return localFromPublic;
     }
   }
