@@ -95,8 +95,17 @@ export default async function Home() {
       <link
         rel="preload"
         as="image"
+        href="/videos/HeroMobileRatio/hero-mobile-poster.webp"
+        type="image/webp"
+        media="(max-width: 767px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
         href="/videos/hero-poster.webp"
         type="image/webp"
+        media="(min-width: 768px)"
         fetchPriority="high"
       />
       <CMSPageRenderer page={page} context={{ products, categories }} />

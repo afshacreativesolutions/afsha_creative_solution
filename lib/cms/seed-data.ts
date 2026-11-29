@@ -328,7 +328,7 @@ export const SEED_CMS_PAGES: SeedPageDef[] = [
             "Custom Metal Gates, Sliding Gates, Folding Gates, Railings & Steel Doors in Moradabad",
           videoDesktopWebm: "/videos/hero-desktop.webm",
           videoDesktopMp4: "/videos/hero-desktop.mp4",
-          videoMobileMp4: "/videos/hero-mobile.mp4",
+          videoMobileMp4: "/videos/HeroMobileRatio/hero-mobile.mp4",
           videoPoster: "/videos/hero-poster.webp",
           primaryButton: { label: "Get a Free Quote", href: "#quote-modal" },
           secondaryButton: {

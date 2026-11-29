@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import AnimatedButton from "./AnimatedButton";
 import Link from "next/link";
 
@@ -30,37 +31,64 @@ const Videos = ({
   const sectionRef = useRef<HTMLElement>(null);
   const video1 = useRef<HTMLVideoElement>(null);
   const video2 = useRef<HTMLVideoElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [v1Ready, setV1Ready] = useState(false);
+  const [v2Ready, setV2Ready] = useState(false);
 
   useEffect(() => {
-    const v1 = video1.current;
-    const v2 = video2.current;
-    if (v1) v1.playbackRate = 0.5;
-    if (v2) v2.playbackRate = 0.5;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const conn = (
+      navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
+      return;
+    }
+
+    const currentSection = sectionRef.current;
+    if (!currentSection) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (v1 && v1.paused) v1.play().catch(() => {});
-          if (v2 && v2.paused) v2.play().catch(() => {});
+          setShouldLoad(true);
+          const v1 = video1.current;
+          const v2 = video2.current;
+          if (v1) {
+            v1.playbackRate = 0.5;
+            if (v1.paused) v1.play().catch(() => {});
+          }
+          if (v2) {
+            v2.playbackRate = 0.5;
+            if (v2.paused) v2.play().catch(() => {});
+          }
         } else {
+          const v1 = video1.current;
+          const v2 = video2.current;
           if (v1 && !v1.paused) v1.pause();
           if (v2 && !v2.paused) v2.pause();
         }
       },
-      { rootMargin: "300px" }
+      { rootMargin: "350px" }
     );
 
-    const currentSection = sectionRef.current;
-    if (currentSection) {
-      observer.observe(currentSection);
-    }
+    observer.observe(currentSection);
 
     return () => {
-      if (currentSection) {
-        observer.unobserve(currentSection);
-      }
+      observer.disconnect();
     };
   }, []);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
+    for (const v of [video1.current, video2.current]) {
+      if (!v) continue;
+      v.playbackRate = 0.5;
+      v.load();
+      v.play().catch(() => {});
+    }
+  }, [shouldLoad]);
 
   return (
     <section
@@ -77,17 +105,29 @@ const Videos = ({
             </div>
           )}
         </div>
-        <div className="relative h-[220px] w-full max-w-[500px] overflow-hidden rounded-xl sm:h-[280px] lg:h-[250px]">
+        <div className="relative h-[220px] w-full max-w-[500px] overflow-hidden rounded-xl bg-[#111] sm:h-[280px] lg:h-[250px]">
+          <Image
+            src={videoPrimaryPoster}
+            alt="Metal fabrication workshop process"
+            fill
+            sizes="(max-width: 640px) 100vw, 500px"
+            className="object-cover"
+          />
           <video
             ref={video1}
             poster={videoPrimaryPoster}
-            src={videoPrimaryUrl}
-            className="absolute inset-0 z-0 h-full w-full object-cover"
+            onLoadedData={() => setV1Ready(true)}
+            onPlaying={() => setV1Ready(true)}
+            className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${
+              v1Ready ? "opacity-100" : "opacity-0"
+            }`}
             muted
             playsInline
-            preload="none"
+            preload={shouldLoad ? "auto" : "none"}
             loop
-          />
+          >
+            {shouldLoad && <source src={videoPrimaryUrl} type="video/mp4" />}
+          </video>
         </div>
         <div className="text-sm leading-7 text-textGray sm:text-base">{description}</div>
         {ctaLabel && (
@@ -100,17 +140,29 @@ const Videos = ({
       </div>
 
       <div className="w-full lg:w-1/2">
-        <div className="relative h-[min(110vw,440px)] min-h-[260px] w-full overflow-hidden rounded-xl sm:h-[32rem] lg:h-[42rem]">
+        <div className="relative h-[min(110vw,440px)] min-h-[260px] w-full overflow-hidden rounded-xl bg-[#111] sm:h-[32rem] lg:h-[42rem]">
+          <Image
+            src={videoSecondaryPoster}
+            alt="Custom fabricated architectural metalwork products"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
+          />
           <video
             ref={video2}
             poster={videoSecondaryPoster}
-            src={videoSecondaryUrl}
-            className="absolute inset-0 z-0 h-full w-full object-cover"
+            onLoadedData={() => setV2Ready(true)}
+            onPlaying={() => setV2Ready(true)}
+            className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${
+              v2Ready ? "opacity-100" : "opacity-0"
+            }`}
             muted
             playsInline
-            preload="none"
+            preload={shouldLoad ? "auto" : "none"}
             loop
-          />
+          >
+            {shouldLoad && <source src={videoSecondaryUrl} type="video/mp4" />}
+          </video>
         </div>
       </div>
     </section>
