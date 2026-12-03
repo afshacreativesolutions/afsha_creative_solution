@@ -72,7 +72,7 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-50 h-16 border-b border-white/5 text-textWhite">
-      <div className="h-full bg-black/10 backdrop-blur-md">
+      <div className="nav-glass h-full">
         <nav
           aria-label="Main navigation"
           className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6"
@@ -146,7 +146,7 @@ export default function Navbar({
       {mobileNavOpen && !menu && (
         <div
           id="mobile-navigation-links"
-          className="absolute inset-x-0 top-full z-50 border-b border-white/5 bg-black/60 px-4 pb-4 shadow-2xl backdrop-blur-md md:hidden"
+          className="nav-glass-mobile absolute inset-x-0 top-full z-50 border-b border-white/5 px-4 pb-4 shadow-2xl md:hidden"
         >
           <nav
             aria-label="Mobile navigation"

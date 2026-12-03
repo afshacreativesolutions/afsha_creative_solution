@@ -48,6 +48,9 @@ const Videos = ({
 
     const currentSection = sectionRef.current;
     if (!currentSection) return;
+    if (typeof IntersectionObserver === "undefined") {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {

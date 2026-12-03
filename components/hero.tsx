@@ -177,7 +177,7 @@ const Hero = ({
   return (
     <section
       ref={sectionRef}
-      className="relative -mt-16 h-[100svh] min-h-[600px] w-full overflow-hidden"
+      className="relative -mt-16 h-screen [@supports(height:100svh)]:h-[100svh] min-h-[600px] w-full overflow-hidden"
     >
       <div className="absolute inset-0">
         <picture className="absolute inset-0 block h-full w-full">

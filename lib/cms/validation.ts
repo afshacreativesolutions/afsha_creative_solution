@@ -1006,7 +1006,11 @@ export function sanitizeSiteSettingsBundle<T extends Record<string, unknown>>(
   fallback: T
 ): T {
   const input = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const clone = structuredClone(fallback) as Record<string, unknown>;
+  const clone = (
+    typeof structuredClone === "function"
+      ? structuredClone(fallback)
+      : JSON.parse(JSON.stringify(fallback))
+  ) as Record<string, unknown>;
 
   const sanitizeObject = (val: unknown, base: unknown): unknown => {
     if (base === null || base === undefined) return val;

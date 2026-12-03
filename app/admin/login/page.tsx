@@ -24,7 +24,7 @@ export default async function AdminLoginPage({ searchParams }: LoginProps) {
           : null;
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#080808] px-4 py-10 text-white sm:px-6">
+    <main className="flex min-h-screen [@supports(height:100dvh)]:min-h-[100dvh] items-center justify-center bg-[#080808] px-4 py-10 text-white sm:px-6">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 shadow-2xl sm:p-8">
         <p className="mb-2 text-[10px] uppercase tracking-[0.25em] text-textGold">
           Afsha Executive Suite

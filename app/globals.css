@@ -62,19 +62,19 @@
 }
 
 @theme inline {
-  --color-background: var(--color3);
-  --color-foreground: var(--white);
-  --color-navbackground : var(--navbarBackground);
-  --color-textWhite : var(--textWhite);
-  --color-testWhiteGray: var(--testWhiteGray);
-  --color-textGold: var(--textGold);
-  --color-textGray: var(--textGray);
-  --color-textYello: var(--textYello);
-  --color-cardGray: var(--cardGray);
-  --color-textDarkGray: var(--textDarkGray);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --color-background: #000000;
+  --color-foreground: #FFFFFF;
+  --color-navbackground: #020202;
+  --color-textWhite: #E5E7EB;
+  --color-testWhiteGray: #D1D5DB;
+  --color-textGold: #CDA274;
+  --color-textGray: #9CA3AF;
+  --color-textYello: #EAB308;
+  --color-cardGray: #121212;
+  --color-textDarkGray: #6B7280;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -240,6 +240,7 @@
 
 /* Animated button styles (replaces client-side styled-jsx runtime) */
 .animated-button {
+  border-color: var(--icon-color);
   border-color: color-mix(in srgb, var(--icon-color) 40%, transparent);
   transition: border-color 180ms ease, background-color 180ms ease;
 }
@@ -260,6 +261,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .animated-button:hover {
+    border-color: var(--icon-color);
     border-color: color-mix(in srgb, var(--icon-color) 70%, transparent);
   }
 
@@ -290,6 +292,67 @@
 }
 
 @keyframes colorChange {
-  0%   { background-color: color-mix(in srgb, #CDA274, transparent); }
-  100% { background-color: color-mix(in srgb, #CDA274 0%, transparent); }
+  0%   { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+/* Navbar glass with clean blur + opaque fallback for browsers without backdrop-filter */
+.nav-glass {
+  background-color: rgba(5, 5, 5, 0.92);
+}
+
+.nav-glass-mobile {
+  background-color: rgba(8, 8, 8, 0.96);
+}
+
+@supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+  .nav-glass {
+    background-color: rgba(0, 0, 0, 0.1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-glass-mobile {
+    background-color: rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Strip Tailwind v4 `in oklab` gradient interpolation on browsers < Chrome 111 (e.g. Android 5.1 Chrome 95) */
+@layer utilities {
+  @supports not (background-image: linear-gradient(to top in oklab, #000, #fff)) {
+    .bg-gradient-to-t,
+    .bg-linear-to-t {
+      --tw-gradient-position: to top;
+    }
+    .bg-gradient-to-b,
+    .bg-linear-to-b {
+      --tw-gradient-position: to bottom;
+    }
+    .bg-gradient-to-l,
+    .bg-linear-to-l {
+      --tw-gradient-position: to left;
+    }
+    .bg-gradient-to-r,
+    .bg-linear-to-r {
+      --tw-gradient-position: to right;
+    }
+    .bg-gradient-to-tr,
+    .bg-linear-to-tr {
+      --tw-gradient-position: to top right;
+    }
+    .bg-gradient-to-tl,
+    .bg-linear-to-tl {
+      --tw-gradient-position: to top left;
+    }
+    .bg-gradient-to-br,
+    .bg-linear-to-br {
+      --tw-gradient-position: to bottom right;
+    }
+    .bg-gradient-to-bl,
+    .bg-linear-to-bl {
+      --tw-gradient-position: to bottom left;
+    }
+  }
 }

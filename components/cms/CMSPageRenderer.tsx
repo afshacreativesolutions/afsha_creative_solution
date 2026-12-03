@@ -47,7 +47,7 @@ export default function CMSPageRenderer({
   }
 
   return (
-    <main className="bg-background text-white">
+    <main className="overflow-x-hidden [@supports(overflow-x:clip)]:overflow-x-clip bg-background text-white">
       {schemas.length > 0 && <JsonLd data={schemas} />}
       {showDraftBanner && page.isDraftPreview && (
         <DraftPreviewBanner pageTitle={page.title} slug={page.slug} pageId={page.id} />

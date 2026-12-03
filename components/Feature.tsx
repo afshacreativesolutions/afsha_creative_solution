@@ -73,7 +73,7 @@ const Feature = ({
             tagline={item.tagline}
             image={item.image}
             loading="lazy"
-            height="h-[58svh] min-h-[330px] max-h-[480px] sm:h-[440px] lg:h-120"
+            height="h-[58vh] [@supports(height:100svh)]:h-[58svh] min-h-[330px] max-h-[480px] sm:h-[440px] lg:h-120"
             width="w-[82vw] max-w-[350px] sm:w-[300px] lg:w-90"
             rounded="rounded-xl"
           />

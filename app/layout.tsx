@@ -32,7 +32,7 @@ import { getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 
 const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 

@@ -48,7 +48,7 @@ export default function EnquiryModal({
         if (e.target === e.currentTarget) closeEnquiryModal();
       }}
     >
-      <div className="relative flex max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-white/15 bg-[#090909] text-white shadow-2xl sm:rounded-2xl">
+      <div className="relative flex max-h-[92vh] [@supports(height:100svh)]:max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-white/15 bg-[#090909] text-white shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 sm:px-6">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-textGold">

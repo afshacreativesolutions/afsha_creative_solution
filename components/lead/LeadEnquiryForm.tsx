@@ -165,7 +165,12 @@ export default function LeadEnquiryForm({
   };
 
   useEffect(() => {
-    if (!compact && setEmbeddedFormInView && rootRef.current) {
+    if (
+      !compact &&
+      setEmbeddedFormInView &&
+      rootRef.current &&
+      typeof IntersectionObserver !== "undefined"
+    ) {
       const el = rootRef.current;
       const observer = new IntersectionObserver(
         ([entry]) => {

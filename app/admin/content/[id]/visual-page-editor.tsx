@@ -258,8 +258,12 @@ export default function VisualPageEditor({
     const source = sections[index];
     if (!source) return;
     const newId = `dup-${Date.now()}`;
+    const clonedSource =
+      typeof structuredClone === "function"
+        ? structuredClone(source)
+        : (JSON.parse(JSON.stringify(source)) as CmsSectionRecord);
     const copy: CmsSectionRecord = {
-      ...structuredClone(source),
+      ...clonedSource,
       id: newId,
       section_key: `${source.section_key}-copy-${Date.now().toString(36).slice(-3)}`,
       title: `${source.title} (Copy)`,
