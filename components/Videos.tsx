@@ -115,7 +115,6 @@ const Videos = ({
           />
           <video
             ref={video1}
-            poster={videoPrimaryPoster}
             onLoadedData={() => setV1Ready(true)}
             onPlaying={() => setV1Ready(true)}
             className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${
@@ -150,7 +149,6 @@ const Videos = ({
           />
           <video
             ref={video2}
-            poster={videoSecondaryPoster}
             onLoadedData={() => setV2Ready(true)}
             onPlaying={() => setV2Ready(true)}
             className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${

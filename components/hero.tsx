@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import AnimatedButton from "./AnimatedButton";
 import { useOptionalEnquiry } from "@/components/lead/EnquiryContext";
@@ -78,11 +78,50 @@ const Hero = ({
       });
     };
 
-    updateVideoConfig();
-    mobileQuery.addEventListener("change", updateVideoConfig);
+    let started = false;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    const startVideo = () => {
+      if (started) return;
+      started = true;
+      updateVideoConfig();
+    };
+
+    const events: Array<keyof WindowEventMap> = [
+      "pointerdown",
+      "keydown",
+      "scroll",
+      "touchstart",
+    ];
+    for (const evt of events) {
+      window.addEventListener(evt, startVideo, { once: true, passive: true });
+    }
+
+    // Defer video download until first interaction or post-load fallback so it does not compete with LCP
+    const scheduleVideo = () => {
+      timeoutId = setTimeout(startVideo, 5000);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleVideo();
+    } else {
+      window.addEventListener("load", scheduleVideo, { once: true });
+    }
+
+    const handleMediaChange = () => {
+      if (started) updateVideoConfig();
+    };
+    mobileQuery.addEventListener("change", handleMediaChange);
 
     return () => {
-      mobileQuery.removeEventListener("change", updateVideoConfig);
+      for (const evt of events) {
+        window.removeEventListener(evt, startVideo);
+      }
+      window.removeEventListener("load", scheduleVideo);
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+      mobileQuery.removeEventListener("change", handleMediaChange);
     };
   }, []);
 
@@ -116,6 +155,24 @@ const Hero = ({
   }, [videoConfig.shouldLoad, videoConfig.isMobile]);
 
   const subtitleLines = subtitle.split("\n").filter(Boolean);
+  const posterAlt =
+    "Custom metal gates and architectural railings fabricated by Afsha Creative Solutions";
+  const {
+    props: { srcSet: desktopPosterSrcSet },
+  } = getImageProps({
+    alt: posterAlt,
+    src: videoPoster,
+    width: 1280,
+    height: 720,
+    sizes: "100vw",
+  });
+  const { props: mobilePosterProps } = getImageProps({
+    alt: posterAlt,
+    src: resolvedMobilePoster,
+    width: 540,
+    height: 960,
+    sizes: "100vw",
+  });
 
   return (
     <section
@@ -123,29 +180,24 @@ const Hero = ({
       className="relative -mt-16 h-[100svh] min-h-[600px] w-full overflow-hidden"
     >
       <div className="absolute inset-0">
-        <Image
-          src={resolvedMobilePoster}
-          alt="Custom metal gates and architectural railings fabricated by Afsha Creative Solutions"
-          fill
-          priority
-          sizes="100vw"
-          className="object-fill md:hidden"
-        />
-        <Image
-          src={videoPoster}
-          alt="Custom metal gates and architectural railings fabricated by Afsha Creative Solutions"
-          fill
-          priority
-          sizes="100vw"
-          className="hidden object-cover md:block"
-        />
+        <picture className="absolute inset-0 block h-full w-full">
+          <source media="(min-width: 768px)" srcSet={desktopPosterSrcSet} sizes="100vw" />
+          <img
+            {...mobilePosterProps}
+            alt={posterAlt}
+            style={undefined}
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </picture>
         <video
           key={videoConfig.isMobile ? "mobile" : "desktop"}
           ref={videoRef}
-          poster={videoConfig.isMobile ? resolvedMobilePoster : videoPoster}
           onLoadedData={() => setIsVideoReady(true)}
           onPlaying={() => setIsVideoReady(true)}
-          className={`absolute inset-0 z-0 h-full w-full object-fill transition-opacity duration-500 md:object-cover ${
+          className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${
             isVideoReady ? "opacity-100" : "opacity-0"
           }`}
           autoPlay

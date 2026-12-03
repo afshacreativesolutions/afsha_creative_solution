@@ -24,12 +24,12 @@ export default function CookieBanner() {
                 Privacy & Cookie Preferences
               </h2>
             </div>
-            <p className="max-w-3xl text-xs leading-relaxed text-white/70">
-              Afsha Creative Solution uses essential cookies to ensure secure operation and, with your consent, analytics and advertising cookies to measure website traffic and showcase our custom architectural metalwork effectively. Review our{" "}
+            <p className="max-w-2xl text-[11px] leading-4 text-white/75 sm:text-xs sm:leading-relaxed">
+              We use essential cookies and, with your consent, analytics and ad cookies.{" "}
               <Link href="/faq" className="text-textGold underline underline-offset-2 hover:text-white">
                 Privacy FAQs
-              </Link>{" "}
-              or tailor your preferences at any time.
+              </Link>
+              .
             </p>
           </div>
 

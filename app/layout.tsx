@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 // import { Analytics as VercelAnalytics } from "@vercel/analytics/next"
-import { Geist, Outfit } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/navbar";
@@ -33,12 +33,6 @@ import { getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -162,17 +156,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn("h-full", "antialiased", "font-sans", geist.variable, outfit.variable)}
+      className={cn("h-full", "antialiased", "font-sans", geist.variable)}
     >
-      <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/videos/hero-poster.webp"
-          type="image/webp"
-          fetchPriority="high"
-        />
-      </head>
       <body className="flex min-h-full flex-col font-sans">
         <JsonLd data={[organizationSchema, localBusinessSchema, websiteSchema]} />
 

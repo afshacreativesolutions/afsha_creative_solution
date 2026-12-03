@@ -860,7 +860,7 @@ export default function LeadEnquiryForm({
               )}
             </button>
 
-            <span className="text-center text-[11px] text-white/45 sm:text-left">
+            <span className="text-center text-[11px] text-white/60 sm:text-left">
               No account needed · Direct response from Moradabad workshop
             </span>
           </div>

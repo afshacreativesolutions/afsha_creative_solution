@@ -53,9 +53,18 @@ export default function CMSPageRenderer({
         <DraftPreviewBanner pageTitle={page.title} slug={page.slug} pageId={page.id} />
       )}
       {visibleSections.length > 0 ? (
-        visibleSections.map((section) => (
-          <CMSSectionRenderer key={section.id} section={section} context={context} />
-        ))
+        visibleSections.map((section, idx) =>
+          idx === 0 ? (
+            <CMSSectionRenderer key={section.id} section={section} context={context} />
+          ) : (
+            <div
+              key={section.id}
+              className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]"
+            >
+              <CMSSectionRenderer section={section} context={context} />
+            </div>
+          )
+        )
       ) : (
         <section className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
           <p className="text-[10px] uppercase tracking-[0.24em] text-textGold">

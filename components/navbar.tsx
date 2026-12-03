@@ -79,7 +79,6 @@ export default function Navbar({
         >
           <Link
             href="/"
-            aria-label={`${identity?.siteName || "Afsha Creative Solution"} home`}
             className="flex min-w-0 items-center"
             onClick={() => {
               closeMenu();
@@ -96,6 +95,7 @@ export default function Navbar({
               <span className="block whitespace-nowrap text-[9px] tracking-[0.12em] sm:text-[10px] sm:tracking-[0.16em]">
                 {brandSubtitle}
               </span>
+              <span className="sr-only"> home</span>
             </span>
           </Link>
 

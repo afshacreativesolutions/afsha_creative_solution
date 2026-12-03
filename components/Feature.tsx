@@ -72,7 +72,7 @@ const Feature = ({
             description={item.description}
             tagline={item.tagline}
             image={item.image}
-            loading={i === 0 ? "eager" : "lazy"}
+            loading="lazy"
             height="h-[58svh] min-h-[330px] max-h-[480px] sm:h-[440px] lg:h-120"
             width="w-[82vw] max-w-[350px] sm:w-[300px] lg:w-90"
             rounded="rounded-xl"

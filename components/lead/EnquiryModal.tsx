@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import dynamic from "next/dynamic";
 import { X } from "lucide-react";
 import type { CmsSiteIdentitySetting } from "@/lib/cms/types";
 import { useEnquiry } from "./EnquiryContext";
-import LeadEnquiryForm, { type LeadCategoryOption } from "./LeadEnquiryForm";
+import type { LeadCategoryOption } from "./LeadEnquiryForm";
+
+const LeadEnquiryForm = dynamic(() => import("./LeadEnquiryForm"));
 
 export default function EnquiryModal({
   categories = [],
