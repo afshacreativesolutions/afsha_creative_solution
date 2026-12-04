@@ -41,17 +41,16 @@ export default function CmsImage({
 
   const alt =
     (typeof image === "object" && image?.alt ? image.alt : "") || altFallback;
-  const isExternalNonSupabase =
+  const isExternalUrl =
     typeof src === "string" &&
-    src.startsWith("http") &&
-    !src.includes("supabase.co");
+    (src.startsWith("http://") || src.startsWith("https://"));
 
   const commonProps: Omit<ImageProps, "src" | "alt"> = {
     className,
     sizes,
     priority,
     loading,
-    unoptimized: unoptimized ?? isExternalNonSupabase,
+    unoptimized: unoptimized ?? isExternalUrl,
   };
 
   if (fill) {

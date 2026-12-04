@@ -17,9 +17,7 @@ type cardType = {
 }
 
 const Card = ({ height = "h-120", width = "w-90", loading = 'lazy', sizes = '(max-width: 640px) 85vw, (max-width: 1024px) 360px, 400px', rounded='rounded-md' ,image, title, description, tagline, href, onClick }: cardType) => {
-    const isExternal = typeof image === 'string' && image.startsWith('http')
-    const isSupabase = typeof image === 'string' && image.includes('supabase.co')
-    const shouldSkipOptimization = isExternal && !isSupabase
+    const shouldSkipOptimization = typeof image === 'string' && image.startsWith('http')
 
     const content = (
         <>

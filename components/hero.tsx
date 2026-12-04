@@ -158,7 +158,7 @@ const Hero = ({
   const posterAlt =
     "Custom metal gates and architectural railings fabricated by Afsha Creative Solutions";
   const {
-    props: { srcSet: desktopPosterSrcSet },
+    props: { srcSet: desktopPosterSrcSet, src: desktopPosterSrc },
   } = getImageProps({
     alt: posterAlt,
     src: videoPoster,
@@ -181,7 +181,7 @@ const Hero = ({
     >
       <div className="absolute inset-0">
         <picture className="absolute inset-0 block h-full w-full">
-          <source media="(min-width: 768px)" srcSet={desktopPosterSrcSet} sizes="100vw" />
+          <source media="(min-width: 768px)" srcSet={desktopPosterSrcSet || desktopPosterSrc} sizes="100vw" />
           <img
             {...mobilePosterProps}
             alt={posterAlt}

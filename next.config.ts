@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
     "*.local",
   ],
   images: {
+    // Bypass Vercel /_next/image proxy to prevent 402 Payment Required quota errors
+    // (especially when serving rotating signed Supabase Storage URLs).
+    unoptimized: true,
     dangerouslyAllowLocalIP: true,
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2592000,
