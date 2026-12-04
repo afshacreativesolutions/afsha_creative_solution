@@ -46,7 +46,7 @@ export default async function OpenGraphImage() {
       ) : null}
       <div
         style={{
-          width: "610px",
+          width: "700px",
           height: "100%",
           display: "flex",
           flexDirection: "column",
@@ -61,11 +61,11 @@ export default async function OpenGraphImage() {
           <img
             src={logoMark}
             alt=""
-            style={{ width: "48px", height: "56px", objectFit: "contain", marginBottom: "7px" }}
+            style={{ width: "58px", height: "68px", objectFit: "contain", marginBottom: "7px" }}
           />
           <span
             style={{
-              fontSize: "30px",
+              fontSize: "36px",
               lineHeight: 1.1,
               fontWeight: 800,
               letterSpacing: "0.22em",
@@ -77,7 +77,7 @@ export default async function OpenGraphImage() {
           <span
             style={{
               marginTop: "5px",
-              fontSize: "15px",
+              fontSize: "17px",
               letterSpacing: "0.19em",
               color: "#F4EBDD",
             }}
@@ -87,8 +87,8 @@ export default async function OpenGraphImage() {
         </div>
         <div
           style={{
-            width: "64px",
-            height: "4px",
+            width: "76px",
+            height: "5px",
             backgroundColor: "#C6A15B",
             marginBottom: "16px",
           }}
@@ -96,14 +96,14 @@ export default async function OpenGraphImage() {
         <h1
           style={{
             margin: 0,
-            fontSize: "43px",
-            lineHeight: 1.12,
+            fontSize: "54px",
+            lineHeight: 1.1,
             fontWeight: 700,
             letterSpacing: "-0.025em",
             color: "#F4EBDD",
           }}
         >
-          Bespoke Metal Gates,
+          Metal Gates,
           <br />
           Architectural Railings
           <br />
@@ -112,7 +112,7 @@ export default async function OpenGraphImage() {
         <p
           style={{
             margin: "14px 0 15px",
-            fontSize: "21px",
+            fontSize: "28px",
             lineHeight: 1.4,
             color: "#F4EBDD",
           }}
@@ -120,17 +120,17 @@ export default async function OpenGraphImage() {
           शान आपकी, कारीगरी हमारी।
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
-          <span style={{ fontSize: "16px", color: "#E8D6B5" }}>
+          <span style={{ fontSize: "20px", color: "#E8D6B5" }}>
             Custom Gates  ·  Stair Railings
           </span>
-          <span style={{ fontSize: "16px", color: "#E8D6B5" }}>
+          <span style={{ fontSize: "20px", color: "#E8D6B5" }}>
             Balcony Railings  ·  Architectural Metalwork
           </span>
         </div>
         <span
           style={{
             marginTop: "24px",
-            fontSize: "15px",
+            fontSize: "18px",
             letterSpacing: "0.04em",
             color: "#C6A15B",
           }}
