@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { resolveOgPhotoDataUri } from "@/lib/og-image-loader";
 import { renderOgImageResponse } from "@/lib/og-response";
 
@@ -10,6 +12,10 @@ export const contentType = "image/jpeg";
 
 export default async function OpenGraphImage() {
   const photo = await resolveOgPhotoDataUri(["/images/afsha-home-og.jpg"]);
+  const logoBytes = await readFile(
+    path.join(process.cwd(), "assets", "Logo", "Logo Mark Transperent.png")
+  );
+  const logoMark = `data:image/png;base64,${logoBytes.toString("base64")}`;
 
   return renderOgImageResponse(
     <div
@@ -50,7 +56,13 @@ export default async function OpenGraphImage() {
           position: "relative",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", marginBottom: "25px" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginBottom: "20px" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={logoMark}
+            alt=""
+            style={{ width: "34px", height: "41px", objectFit: "contain", marginBottom: "8px" }}
+          />
           <span
             style={{
               fontSize: "24px",
@@ -105,7 +117,7 @@ export default async function OpenGraphImage() {
             color: "#F4EBDD",
           }}
         >
-          Crafting premium metalwork for distinctive spaces.
+          शान आपकी, कारीगरी हमारी।
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
           <span style={{ fontSize: "12px", color: "#E8D6B5" }}>
