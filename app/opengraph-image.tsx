@@ -13,7 +13,7 @@ export const contentType = "image/jpeg";
 export default async function OpenGraphImage() {
   const photo = await resolveOgPhotoDataUri(["/images/afsha-home-og.jpg"]);
   const logoBytes = await readFile(
-    path.join(process.cwd(), "assets", "Logo", "Logo Mark Transperent.png")
+    path.join(process.cwd(), "assets", "Logo", "logo-mark.png")
   );
   const logoMark = `data:image/png;base64,${logoBytes.toString("base64")}`;
 
@@ -46,26 +46,26 @@ export default async function OpenGraphImage() {
       ) : null}
       <div
         style={{
-          width: "520px",
+          width: "610px",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "46px 38px 42px 58px",
+          padding: "32px 36px 32px 52px",
           background: "linear-gradient(90deg, rgba(23,21,19,0.38), rgba(74,23,21,0.06))",
           position: "relative",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginBottom: "20px" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", marginBottom: "16px" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={logoMark}
             alt=""
-            style={{ width: "34px", height: "41px", objectFit: "contain", marginBottom: "8px" }}
+            style={{ width: "48px", height: "56px", objectFit: "contain", marginBottom: "7px" }}
           />
           <span
             style={{
-              fontSize: "24px",
+              fontSize: "30px",
               lineHeight: 1.1,
               fontWeight: 800,
               letterSpacing: "0.22em",
@@ -77,7 +77,7 @@ export default async function OpenGraphImage() {
           <span
             style={{
               marginTop: "5px",
-              fontSize: "12px",
+              fontSize: "15px",
               letterSpacing: "0.19em",
               color: "#F4EBDD",
             }}
@@ -87,17 +87,17 @@ export default async function OpenGraphImage() {
         </div>
         <div
           style={{
-            width: "52px",
-            height: "3px",
+            width: "64px",
+            height: "4px",
             backgroundColor: "#C6A15B",
-            marginBottom: "19px",
+            marginBottom: "16px",
           }}
         />
         <h1
           style={{
             margin: 0,
-            fontSize: "35px",
-            lineHeight: 1.16,
+            fontSize: "43px",
+            lineHeight: 1.12,
             fontWeight: 700,
             letterSpacing: "-0.025em",
             color: "#F4EBDD",
@@ -111,8 +111,8 @@ export default async function OpenGraphImage() {
         </h1>
         <p
           style={{
-            margin: "16px 0 18px",
-            fontSize: "15px",
+            margin: "14px 0 15px",
+            fontSize: "21px",
             lineHeight: 1.4,
             color: "#F4EBDD",
           }}
@@ -120,17 +120,17 @@ export default async function OpenGraphImage() {
           शान आपकी, कारीगरी हमारी।
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
-          <span style={{ fontSize: "12px", color: "#E8D6B5" }}>
+          <span style={{ fontSize: "16px", color: "#E8D6B5" }}>
             Custom Gates  ·  Stair Railings
           </span>
-          <span style={{ fontSize: "12px", color: "#E8D6B5" }}>
+          <span style={{ fontSize: "16px", color: "#E8D6B5" }}>
             Balcony Railings  ·  Architectural Metalwork
           </span>
         </div>
         <span
           style={{
             marginTop: "24px",
-            fontSize: "12px",
+            fontSize: "15px",
             letterSpacing: "0.04em",
             color: "#C6A15B",
           }}
