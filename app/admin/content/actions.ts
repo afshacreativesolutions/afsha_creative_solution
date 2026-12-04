@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { requireAdminAction } from "@/lib/admin-auth";
+import { notifyIndexNow } from "@/lib/indexnow";
 import { runCmsSeed, type CmsSeedResult } from "@/lib/cms/server-seeder";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/cms/seed-data";
 import type { CmsSectionType, CmsSiteSettingsBundle } from "@/lib/cms/types";
@@ -295,6 +296,7 @@ export async function publishCmsPageAction(input: {
     const newSlug = afterPage?.slug || beforePage.slug;
     revalidateCmsPage(newSlug, beforePage.slug);
     revalidatePath(`/admin/content/${input.pageId}`);
+    await notifyIndexNow([normalizeSlug(newSlug), normalizeSlug(beforePage.slug)]);
 
     return { ok: true, publishedAt: new Date().toISOString(), slug: newSlug };
   } catch (err) {
@@ -325,6 +327,7 @@ export async function unpublishCmsPageAction(pageId: string): Promise<ActionResu
 
     revalidateCmsPage(page.slug);
     revalidatePath(`/admin/content/${pageId}`);
+    await notifyIndexNow([normalizeSlug(page.slug)]);
 
     return { ok: true };
   } catch (err) {
@@ -433,6 +436,7 @@ export async function deleteCmsPageAction(pageId: string): Promise<ActionResult>
     }
 
     revalidateCmsPage(page.slug);
+    await notifyIndexNow([normalizeSlug(page.slug)]);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to delete page." };

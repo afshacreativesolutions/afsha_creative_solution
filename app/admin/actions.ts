@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminAction, clearAdminSessionCache } from "@/lib/admin-auth";
+import { notifyIndexNow } from "@/lib/indexnow";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { UploadedProductImage } from "@/lib/catalog-types";
 
@@ -138,6 +139,7 @@ export async function saveProduct(formData: FormData) {
 
   revalidateCatalogCache();
   revalidatePath(`/products/${slug}`);
+  await notifyIndexNow([`/products/${slug}`, "/products", "/"]);
   if (id) redirect(`/admin/products/${saved.data.id}/edit?saved=1`);
   redirect(`/admin/products/${saved.data.id}/edit?saved=1`);
 }
@@ -146,6 +148,7 @@ export async function deleteProduct(formData: FormData) {
   const { supabase } = await requireAdminAction();
   const id = value(formData, "id");
   if (!id) throw new Error("Product ID is required.");
+  const { data: existingProduct } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
   const images = await supabase.from("product_images").select("storage_path").eq("product_id", id);
   if (images.error) throw new Error(images.error.message);
   const deleted = await supabase.from("products").delete().eq("id", id);
@@ -153,6 +156,11 @@ export async function deleteProduct(formData: FormData) {
   const paths = (images.data ?? []).map((image) => image.storage_path);
   if (paths.length) await supabase.storage.from("product-images").remove(paths);
   revalidateCatalogCache();
+  await notifyIndexNow([
+    ...(existingProduct?.slug ? [`/products/${existingProduct.slug}`] : []),
+    "/products",
+    "/",
+  ]);
   redirect("/admin/products?deleted=1");
 }
 
@@ -176,6 +184,7 @@ export async function saveCategory(formData: FormData) {
   revalidateCatalogCache();
   revalidatePath(`/categories/${slug}`);
   revalidatePath("/admin/categories");
+  await notifyIndexNow([`/categories/${slug}`, "/categories", "/products"]);
   redirect("/admin/categories?saved=1");
 }
 
@@ -228,6 +237,9 @@ export async function saveBlogPost(formData: FormData) {
 
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
+  if (status === "published" || id) {
+    await notifyIndexNow([`/blog/${slug}`, "/blog"]);
+  }
   redirect(`/admin/blog/${saved.data.id}/edit?saved=1`);
 }
 
@@ -235,6 +247,7 @@ export async function deleteBlogPost(formData: FormData) {
   const { supabase } = await requireAdminAction();
   const id = value(formData, "id");
   if (!id) throw new Error("Article ID is required.");
+  const { data: existingPost } = await supabase.from("blog_posts").select("slug").eq("id", id).maybeSingle();
   const deleted = await supabase.from("blog_posts").delete().eq("id", id);
   if (deleted.error) {
     if (deleted.error?.message?.includes("blog_posts") || (deleted.error as { code?: string })?.code === "PGRST205") {
@@ -243,5 +256,9 @@ export async function deleteBlogPost(formData: FormData) {
     throw new Error(deleted.error.message);
   }
   revalidatePath("/blog");
+  await notifyIndexNow([
+    ...(existingPost?.slug ? [`/blog/${existingPost.slug}`] : []),
+    "/blog",
+  ]);
   redirect("/admin/blog?deleted=1");
 }

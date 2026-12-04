@@ -547,6 +547,8 @@ export async function getAdminIntegrationsStatus() {
   const googleAdsConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID);
   const clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "znukpa576p";
   const clarityConfigured = Boolean(clarityProjectId);
+  const indexNowKey = process.env.INDEXNOW_KEY || "0e3afc3f3523412987b4a2ad51e2a052";
+  const indexNowConfigured = Boolean(indexNowKey);
 
   return {
     supabase: {
@@ -602,6 +604,13 @@ export async function getAdminIntegrationsStatus() {
       details: clarityConfigured
         ? `Active (${clarityProjectId}) with Consent Mode v2`
         : "NEXT_PUBLIC_CLARITY_PROJECT_ID not set",
+    },
+    indexNow: {
+      name: "IndexNow (Bing & Search Engines)",
+      configured: indexNowConfigured,
+      details: indexNowConfigured
+        ? `Active (Key: ${indexNowKey.slice(0, 8)}… · /${indexNowKey}.txt)`
+        : "INDEXNOW_KEY not set",
     },
   };
 }
