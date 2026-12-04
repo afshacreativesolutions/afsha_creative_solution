@@ -7,6 +7,7 @@ import { getPublicCategories, getPublicProduct, getPublicProducts } from "@/lib/
 import { getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 import type { ProductRecord } from "@/lib/catalog-types";
 import { absoluteUrl, canonicalUrl, SITE_NAME } from "@/lib/site-config";
+import { buildProductOrServiceSchema } from "@/lib/structured-data";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FAQSection from "@/components/cms/sections/FAQSection";
@@ -136,33 +137,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     .toUpperCase();
   const specs = Object.entries(product.specifications ?? {});
 
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.seo_description || product.description || product.short_description,
-    image: [absoluteUrl(`/products/${product.slug}/opengraph-image`)],
-    url: productCanonical,
-    category: product.category?.name,
-    brand: {
-      "@type": "Brand",
-      name: SITE_NAME,
-    },
-  };
-
-  const breadcrumbsSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Products", item: canonicalUrl("/products") },
-      { "@type": "ListItem", position: 3, name: product.name, item: productCanonical },
-    ],
-  };
+  const productSchema = buildProductOrServiceSchema({
+    product,
+    canonicalUrl: productCanonical,
+    ogImageUrl: absoluteUrl(`/products/${product.slug}/opengraph-image`),
+  });
 
   return (
     <main className="overflow-x-hidden bg-background text-white">
-      <JsonLd data={[productSchema, breadcrumbsSchema]} />
+      <JsonLd data={productSchema} />
       <Breadcrumbs
         items={[
           { name: "Home", href: "/" },

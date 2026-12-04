@@ -10,6 +10,7 @@ import {
   canonicalUrl,
   SITE_NAME,
 } from "@/lib/site-config";
+import { buildProductOrServiceSchema } from "@/lib/structured-data";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import JsonLd from "@/components/JsonLd";
 import ProductShareButton from "@/components/ProductShareButton";
@@ -99,20 +100,14 @@ export default async function DesignReferencePage({ params }: DesignPageProps) {
 
   const productCanonical = canonicalUrl(`/products/${slug}`);
 
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: `${design.product.name} – Design ${design.designCode}`,
+  const productSchema = buildProductOrServiceSchema({
+    product: design.product,
+    canonicalUrl: canonical,
+    ogImageUrl: absoluteUrl(`/products/${slug}/design/${imageId}/opengraph-image`),
+    displayName: `${design.product.name} – Design ${design.designCode}`,
     description: `Custom ${design.product.name} design ${design.designCode} fabricated by Afsha Creative Solution in Moradabad.`,
-    image: [absoluteUrl(`/products/${slug}/design/${imageId}/opengraph-image`)],
-    url: canonical,
-    category: design.product.category?.name,
-    brand: {
-      "@type": "Brand",
-      name: SITE_NAME,
-    },
     sku: design.designCode,
-  };
+  });
 
   const breadcrumbsSchema = {
     "@context": "https://schema.org",
