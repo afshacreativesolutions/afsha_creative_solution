@@ -59,7 +59,13 @@ function loadTsModule(filePath) {
   return mod.exports;
 }
 
-const { buildProductOrServiceSchema } = loadTsModule("lib/structured-data.ts");
+const {
+  buildProductOrServiceSchema,
+  normalizeCmsStructuredData,
+  resolveArticleSchemaImage,
+  ORGANIZATION_SCHEMA_ID,
+  LOCAL_BUSINESS_SCHEMA_ID,
+} = loadTsModule("lib/structured-data.ts");
 
 function baseProduct(overrides = {}) {
   return {
@@ -225,6 +231,117 @@ test("5. Product with missing optional fields handles nulls safely and excludes 
     "https://www.afshacreative.in/products/modern-iron-main-gate/opengraph-image",
   ]);
   assert.strictEqual(schema.category, undefined);
+});
+
+test("6. Same-business CMS LocalBusiness on location pages normalizes to Service with @id provider", () => {
+  const cmsLocalBusiness = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: "Afsha Creative Solutions - Custom Metal Gate Manufacturers",
+    image: "https://www.afshacreative.in/videos/hero-poster.webp",
+    telephone: "+91-9634776691",
+    email: "afshacreativesolutions@gmail.com",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Near KK Farm House, Bishanpur Road, Harthala, Lodhipur",
+      addressLocality: "Moradabad",
+      addressRegion: "Uttar Pradesh",
+      postalCode: "244001",
+      addressCountry: "IN",
+    },
+    url: "https://www.afshacreative.in/locations/metal-gate-manufacturers-moradabad",
+    areaServed: ["Moradabad", "Rampur", "Delhi NCR"],
+    priceRange: "₹₹",
+  };
+
+  const result = normalizeCmsStructuredData(cmsLocalBusiness, {
+    slug: "/locations/metal-gate-manufacturers-moradabad",
+    title: "Custom Metal Gate Manufacturers in Moradabad",
+    meta_description: "Custom metal gate fabrication in Moradabad.",
+  });
+
+  assert.strictEqual(result.length, 1);
+  assert.strictEqual(result[0]["@type"], "Service");
+  assert.strictEqual(
+    result[0]["@id"],
+    "https://www.afshacreative.in/locations/metal-gate-manufacturers-moradabad#service"
+  );
+  assert.strictEqual(result[0].name, "Afsha Creative Solutions - Custom Metal Gate Manufacturers");
+  assert.deepStrictEqual(result[0].areaServed, ["Moradabad", "Rampur", "Delhi NCR"]);
+  assert.deepStrictEqual(result[0].provider, { "@id": LOCAL_BUSINESS_SCHEMA_ID });
+});
+
+test("7. Distinct branch CMS LocalBusiness is preserved with parentOrganization @id link", () => {
+  const branchLocalBusiness = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: "Afsha Creative Solutions - Noida Studio",
+    telephone: "+91-9999999999",
+    email: "noida@afshacreative.in",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Sector 62",
+      addressLocality: "Noida",
+      addressRegion: "Uttar Pradesh",
+      postalCode: "201301",
+      addressCountry: "IN",
+    },
+    url: "https://www.afshacreative.in/locations/noida",
+  };
+
+  const result = normalizeCmsStructuredData(branchLocalBusiness, {
+    slug: "/locations/noida",
+    title: "Noida Studio",
+  });
+
+  assert.strictEqual(result.length, 1);
+  assert.strictEqual(result[0]["@type"], "LocalBusiness");
+  assert.strictEqual(result[0]["@id"], "https://www.afshacreative.in/locations/noida#localbusiness");
+  assert.deepStrictEqual(result[0].parentOrganization, { "@id": ORGANIZATION_SCHEMA_ID });
+});
+
+test("8. Duplicate same-business Organization in CMS structured_data is suppressed", () => {
+  const result = normalizeCmsStructuredData(
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "Afsha Creative Solution",
+      email: "afshacreativesolutions@gmail.com",
+    },
+    { slug: "/about", title: "About" }
+  );
+  assert.strictEqual(result.length, 0);
+});
+
+test("9. Article image resolver accepts permanent public HTTPS/static URLs and excludes signed/private/assets URLs", () => {
+  // Public Supabase cms-media URL
+  assert.strictEqual(
+    resolveArticleSchemaImage(
+      "https://fdrnwbfngmtivfsrdrca.supabase.co/storage/v1/object/public/cms-media/sample.jpg"
+    ),
+    "https://fdrnwbfngmtivfsrdrca.supabase.co/storage/v1/object/public/cms-media/sample.jpg"
+  );
+
+  // Next.js static import object
+  assert.strictEqual(
+    resolveArticleSchemaImage({ src: "/_next/static/media/SS-MG_13.abc123.jpg", width: 800, height: 600 }),
+    "https://www.afshacreative.in/_next/static/media/SS-MG_13.abc123.jpg"
+  );
+
+  // Temporary Supabase signed URL must be omitted, never stripped of ?token=
+  assert.strictEqual(
+    resolveArticleSchemaImage(
+      "https://fdrnwbfngmtivfsrdrca.supabase.co/storage/v1/object/sign/blog-images/folder/photo.jpg?token=eyJhbGciOiJFUzI1NiJ9.dummy"
+    ),
+    undefined
+  );
+
+  // Private storage object path, /assets/ path, insecure http, and missing values must be omitted
+  assert.strictEqual(resolveArticleSchemaImage("folder/photo.jpg"), undefined);
+  assert.strictEqual(resolveArticleSchemaImage("/assets/steel gate/SS-MG_13.jpg"), undefined);
+  assert.strictEqual(resolveArticleSchemaImage("http://example.com/photo.jpg"), undefined);
+  assert.strictEqual(resolveArticleSchemaImage(null), undefined);
+  assert.strictEqual(resolveArticleSchemaImage(""), undefined);
 });
 
 console.log(`\n=================================================`);

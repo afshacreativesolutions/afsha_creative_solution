@@ -12,6 +12,7 @@ import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/catalog";
 import { getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 import { getStaticBlogPost, STATIC_BLOG_POSTS, type StaticBlogPost } from "@/lib/blog-data";
 import { absoluteUrl } from "@/lib/seo";
+import { resolveArticleSchemaImage } from "@/lib/structured-data";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type BlogPageProps = { params: Promise<{ slug: string }> };
@@ -112,6 +113,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
   const relatedPosts = mergedRelatedPool.filter((p) => p.slug !== post.slug).slice(0, 3);
 
   const imageSrc = post.staticImage || post.featured_image || "/videos/hero-poster.webp";
+  const articleSchemaImage = resolveArticleSchemaImage(post.staticImage ?? post.featured_image);
   const formattedDate = post.published_at
     ? new Date(post.published_at).toLocaleDateString("en-IN", {
         month: "long",
@@ -131,7 +133,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
           "@type": "Article",
           headline: post.title,
           description: post.seo_description || post.excerpt || undefined,
-          image: typeof imageSrc === "string" ? absoluteUrl(imageSrc) : undefined,
+          ...(articleSchemaImage ? { image: articleSchemaImage } : {}),
           datePublished: post.published_at || undefined,
           dateModified: post.updated_at || post.published_at || undefined,
           author: {

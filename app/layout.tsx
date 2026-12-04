@@ -28,6 +28,11 @@ import {
   BUSINESS_ADDRESS,
   absoluteUrl,
 } from "@/lib/seo";
+import {
+  LOCAL_BUSINESS_SCHEMA_ID,
+  ORGANIZATION_SCHEMA_ID,
+  WEBSITE_SCHEMA_ID,
+} from "@/lib/structured-data";
 import { getPublishedCmsSiteSettings } from "@/lib/cms/queries";
 
 const geist = Geist({
@@ -122,6 +127,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORGANIZATION_SCHEMA_ID,
     name: siteName,
     url: PRODUCTION_SITE_URL,
     email,
@@ -132,6 +138,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
+    "@id": LOCAL_BUSINESS_SCHEMA_ID,
     name: siteName,
     url: PRODUCTION_SITE_URL,
     email,
@@ -139,13 +146,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     address,
     areaServed: seo?.areaServed || "Moradabad, Uttar Pradesh, India",
     priceRange: seo?.priceRange || "₹₹₹",
+    parentOrganization: {
+      "@id": ORGANIZATION_SCHEMA_ID,
+    },
   };
 
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_SCHEMA_ID,
     name: siteName,
     url: PRODUCTION_SITE_URL,
+    publisher: {
+      "@id": ORGANIZATION_SCHEMA_ID,
+    },
     potentialAction: {
       "@type": "SearchAction",
       target: `${PRODUCTION_SITE_URL}/products?search={search_term_string}`,

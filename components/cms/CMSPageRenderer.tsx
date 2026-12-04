@@ -1,4 +1,5 @@
 import JsonLd from "@/components/JsonLd";
+import { normalizeCmsStructuredData } from "@/lib/structured-data";
 import DraftPreviewBanner from "./DraftPreviewBanner";
 import CMSSectionRenderer, { type CMSSectionContext } from "./CMSSectionRenderer";
 import type { FAQSectionContent, ResolvedCmsPage } from "@/lib/cms/types";
@@ -16,15 +17,12 @@ export default function CMSPageRenderer({
     .filter((s) => s.is_visible)
     .sort((a, b) => a.sort_order - b.sort_order);
 
-  // Collect JSON-LD schemas (page-level structured_data + any FAQ sections opted into FAQPage JSON-LD)
-  const schemas: Record<string, unknown>[] = [];
-  if (page.structured_data) {
-    if (Array.isArray(page.structured_data)) {
-      schemas.push(...page.structured_data);
-    } else {
-      schemas.push(page.structured_data);
-    }
-  }
+  // Collect JSON-LD schemas (normalized page-level structured_data + any FAQ sections opted into FAQPage JSON-LD)
+  const schemas: Record<string, unknown>[] = normalizeCmsStructuredData(page.structured_data, {
+    slug: page.slug,
+    title: page.title,
+    meta_description: page.meta_description,
+  });
 
   for (const section of visibleSections) {
     if (section.section_type === "faq") {

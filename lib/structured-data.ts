@@ -1,11 +1,17 @@
+import type { StaticImageData } from "next/image";
 import type { ProductRecord } from "@/lib/catalog-types";
 import {
   absoluteUrl,
   BUSINESS_ADDRESS,
+  BUSINESS_EMAIL,
   BUSINESS_PHONE_DISPLAY,
   PRODUCTION_SITE_URL,
   SITE_NAME,
 } from "@/lib/site-config";
+
+export const ORGANIZATION_SCHEMA_ID = `${PRODUCTION_SITE_URL}#organization`;
+export const LOCAL_BUSINESS_SCHEMA_ID = `${PRODUCTION_SITE_URL}#localbusiness`;
+export const WEBSITE_SCHEMA_ID = `${PRODUCTION_SITE_URL}#website`;
 
 export type ProductReviewInput = {
   author: string;
@@ -278,4 +284,210 @@ export function buildProductOrServiceSchema({
     },
     areaServed: "Moradabad, Uttar Pradesh, India",
   };
+}
+
+function isSignedOrPrivateStorageUrl(raw: string): boolean {
+  if (/\/storage\/v1\/object\/sign\//i.test(raw)) return true;
+  if (/(?:^|[?&])token=/i.test(raw)) return true;
+  return false;
+}
+
+/**
+ * Resolves a permanent, publicly accessible HTTPS image URL for Article JSON-LD.
+ * - Excludes temporary Supabase signed URLs (?token= or /storage/v1/object/sign/).
+ * - Never strips ?token= from a signed URL to pretend it is public.
+ * - Excludes raw storage object paths and un-bundled /assets/ paths.
+ * - Returns undefined when no permanent public image exists so `image` is omitted.
+ */
+export function resolveArticleSchemaImage(
+  imageInput: string | StaticImageData | null | undefined
+): string | undefined {
+  if (!imageInput) return undefined;
+
+  const raw =
+    typeof imageInput === "object" && "src" in imageInput && typeof imageInput.src === "string"
+      ? imageInput.src.trim()
+      : typeof imageInput === "string"
+        ? imageInput.trim()
+        : "";
+
+  if (!raw) return undefined;
+  if (isSignedOrPrivateStorageUrl(raw)) return undefined;
+  if (/^\/assets\//i.test(raw)) return undefined;
+  if (!raw.startsWith("https://") && !raw.startsWith("/")) return undefined;
+
+  const resolved = absoluteUrl(raw);
+  try {
+    const parsed = new URL(resolved);
+    if (parsed.protocol !== "https:") return undefined;
+    if (isSignedOrPrivateStorageUrl(parsed.href)) return undefined;
+    return parsed.href;
+  } catch {
+    return undefined;
+  }
+}
+
+function normalizePhoneDigits(phone: unknown): string {
+  if (typeof phone !== "string") return "";
+  const digits = phone.replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function isSamePrimaryBusiness(schema: Record<string, unknown>): boolean {
+  const email = typeof schema.email === "string" ? schema.email.trim().toLowerCase() : "";
+  if (email && email === BUSINESS_EMAIL.toLowerCase()) return true;
+
+  const phoneDigits = normalizePhoneDigits(schema.telephone);
+  const businessPhoneDigits = normalizePhoneDigits(BUSINESS_PHONE_DISPLAY);
+  if (phoneDigits && businessPhoneDigits && phoneDigits === businessPhoneDigits) {
+    return true;
+  }
+
+  const address = schema.address as Record<string, unknown> | undefined;
+  const postalCode =
+    address && typeof address.postalCode === "string" ? address.postalCode.trim() : "";
+  if (postalCode && postalCode === BUSINESS_ADDRESS.postalCode) {
+    return true;
+  }
+
+  const name = typeof schema.name === "string" ? schema.name.toLowerCase() : "";
+  return name.includes("afsha creative");
+}
+
+function hasDistinctBranchDetails(schema: Record<string, unknown>): boolean {
+  const address = schema.address as Record<string, unknown> | undefined;
+  const postalCode =
+    address && typeof address.postalCode === "string" ? address.postalCode.trim() : "";
+  const locality =
+    address && typeof address.addressLocality === "string"
+      ? address.addressLocality.trim().toLowerCase()
+      : "";
+  const email = typeof schema.email === "string" ? schema.email.trim().toLowerCase() : "";
+  const phoneDigits = normalizePhoneDigits(schema.telephone);
+  const businessPhoneDigits = normalizePhoneDigits(BUSINESS_PHONE_DISPLAY);
+
+  if (postalCode && postalCode !== BUSINESS_ADDRESS.postalCode) return true;
+  if (locality && locality !== BUSINESS_ADDRESS.addressLocality.toLowerCase()) return true;
+  if (email && email !== BUSINESS_EMAIL.toLowerCase()) return true;
+  if (phoneDigits && businessPhoneDigits && phoneDigits !== businessPhoneDigits) return true;
+  return false;
+}
+
+/**
+ * Normalizes CMS-supplied `structured_data` so pages do not emit duplicate
+ * `Organization` or `LocalBusiness` blocks alongside the global layout entities.
+ * Same-business CMS `LocalBusiness` schemas (e.g., on Moradabad location pages)
+ * are converted to `Service` schemas referencing the authoritative global `LocalBusiness` `@id`,
+ * preserving location-specific `name`, `description`, `url`, `image`, and `areaServed`.
+ */
+export function normalizeCmsStructuredData(
+  rawStructuredData: Record<string, unknown> | Array<Record<string, unknown>> | null | undefined,
+  pageMeta: {
+    slug: string;
+    title: string;
+    meta_description?: string | null;
+  }
+): Array<Record<string, unknown>> {
+  if (!rawStructuredData) return [];
+
+  const items = Array.isArray(rawStructuredData) ? rawStructuredData : [rawStructuredData];
+  const canonicalPageUrl = absoluteUrl(pageMeta.slug || "/");
+  const normalized: Array<Record<string, unknown>> = [];
+
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const schemaType = item["@type"];
+
+    if (schemaType === "Organization") {
+      if (isSamePrimaryBusiness(item) && !hasDistinctBranchDetails(item)) {
+        continue;
+      }
+      normalized.push({
+        "@context": "https://schema.org",
+        ...item,
+        "@id":
+          typeof item["@id"] === "string" && item["@id"].trim()
+            ? item["@id"]
+            : `${canonicalPageUrl}#organization`,
+      });
+      continue;
+    }
+
+    if (schemaType === "LocalBusiness") {
+      if (!hasDistinctBranchDetails(item) && isSamePrimaryBusiness(item)) {
+        const serviceName =
+          typeof item.name === "string" && item.name.trim() ? item.name.trim() : pageMeta.title;
+        const serviceDescription =
+          typeof item.description === "string" && item.description.trim()
+            ? item.description.trim()
+            : pageMeta.meta_description?.trim() || undefined;
+        const serviceUrl =
+          typeof item.url === "string" && item.url.trim()
+            ? absoluteUrl(item.url.trim())
+            : canonicalPageUrl;
+        const serviceImage = resolveArticleSchemaImage(
+          typeof item.image === "string" ? item.image : undefined
+        );
+
+        normalized.push({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "@id": `${serviceUrl}#service`,
+          name: serviceName,
+          serviceType: serviceName,
+          ...(serviceDescription ? { description: serviceDescription } : {}),
+          url: serviceUrl,
+          ...(serviceImage ? { image: serviceImage } : {}),
+          ...(item.areaServed ? { areaServed: item.areaServed } : {}),
+          provider: {
+            "@id": LOCAL_BUSINESS_SCHEMA_ID,
+          },
+        });
+        continue;
+      }
+
+      const branchUrl =
+        typeof item.url === "string" && item.url.trim()
+          ? absoluteUrl(item.url.trim())
+          : canonicalPageUrl;
+      normalized.push({
+        "@context": "https://schema.org",
+        ...item,
+        "@id":
+          typeof item["@id"] === "string" && item["@id"].trim()
+            ? item["@id"]
+            : `${branchUrl}#localbusiness`,
+        parentOrganization: {
+          "@id": ORGANIZATION_SCHEMA_ID,
+        },
+      });
+      continue;
+    }
+
+    if (
+      schemaType === "Service" &&
+      item.provider &&
+      typeof item.provider === "object" &&
+      !Array.isArray(item.provider) &&
+      (item.provider as Record<string, unknown>)["@type"] === "LocalBusiness" &&
+      isSamePrimaryBusiness(item.provider as Record<string, unknown>) &&
+      !hasDistinctBranchDetails(item.provider as Record<string, unknown>)
+    ) {
+      normalized.push({
+        ...item,
+        "@id":
+          typeof item["@id"] === "string" && item["@id"].trim()
+            ? item["@id"]
+            : `${canonicalPageUrl}#service`,
+        provider: {
+          "@id": LOCAL_BUSINESS_SCHEMA_ID,
+        },
+      });
+      continue;
+    }
+
+    normalized.push(item);
+  }
+
+  return normalized;
 }
