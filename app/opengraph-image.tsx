@@ -1,143 +1,132 @@
+import { resolveOgPhotoDataUri } from "@/lib/og-image-loader";
 import { renderOgImageResponse } from "@/lib/og-response";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site-config";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
-export const alt = `${SITE_NAME} — Architectural Metalwork`;
+export const alt =
+  "Afsha Creative Solution — bespoke metal gates and architectural railings in Moradabad";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/jpeg";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const photo = await resolveOgPhotoDataUri(["/images/afsha-home-og.jpg"]);
+
   return renderOgImageResponse(
-    (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        position: "relative",
+        overflow: "hidden",
+        backgroundColor: "#171513",
+        color: "#F4EBDD",
+        fontFamily: "Arial, Helvetica, sans-serif",
+      }}
+    >
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt=""
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+        />
+      ) : null}
       <div
         style={{
-          width: "100%",
+          width: "520px",
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "60px 70px",
-          backgroundColor: "#080808",
-          backgroundImage: "radial-gradient(circle at 90% 10%, rgba(214, 163, 111, 0.15) 0%, transparent 60%)",
-          color: "#FFFFFF",
-          fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          border: "12px solid #141414",
+          justifyContent: "center",
+          padding: "46px 38px 42px 58px",
+          background: "linear-gradient(90deg, rgba(23,21,19,0.38), rgba(74,23,21,0.06))",
+          position: "relative",
         }}
       >
-        {/* Top Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "8px",
-                border: "2px solid #D6A36F",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "22px",
-                fontWeight: "bold",
-                color: "#D6A36F",
-                backgroundColor: "rgba(214, 163, 111, 0.1)",
-              }}
-            >
-              A
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <span
-                style={{
-                  fontSize: "20px",
-                  fontWeight: 800,
-                  letterSpacing: "0.22em",
-                  color: "#D6A36F",
-                  textTransform: "uppercase",
-                }}
-              >
-                AFSHA
-              </span>
-              <span
-                style={{
-                  fontSize: "10px",
-                  letterSpacing: "0.28em",
-                  color: "#A7A7A7",
-                  textTransform: "uppercase",
-                }}
-              >
-                CREATIVE SOLUTION
-              </span>
-            </div>
-          </div>
-          <div
-            style={{
-              padding: "8px 18px",
-              borderRadius: "9999px",
-              border: "1px solid rgba(214, 163, 111, 0.4)",
-              color: "#D6A36F",
-              fontSize: "12px",
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-            }}
-          >
-            Moradabad · India
-          </div>
-        </div>
-
-        {/* Center Main Text */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "900px" }}>
+        <div style={{ display: "flex", flexDirection: "column", marginBottom: "25px" }}>
           <span
             style={{
-              fontSize: "14px",
-              color: "#D6A36F",
-              letterSpacing: "0.25em",
-              textTransform: "uppercase",
+              fontSize: "24px",
+              lineHeight: 1.1,
+              fontWeight: 800,
+              letterSpacing: "0.22em",
+              color: "#C6A15B",
             }}
           >
-            {SITE_TAGLINE}
+            AFSHA
           </span>
-          <h1
+          <span
             style={{
-              fontSize: "52px",
-              fontWeight: 300,
-              lineHeight: 1.15,
-              color: "#F5F5F5",
-              margin: 0,
+              marginTop: "5px",
+              fontSize: "12px",
+              letterSpacing: "0.19em",
+              color: "#F4EBDD",
             }}
           >
-            Bespoke Metal Gates, Architectural Railings & Custom Metalwork
-          </h1>
-          <p
-            style={{
-              fontSize: "18px",
-              lineHeight: 1.5,
-              color: "#A7A7A7",
-              margin: 0,
-            }}
-          >
-            Handcrafted wrought iron, Grade 304 stainless steel, and laser-cut metal architectural designs made to measure.
-          </p>
+            CREATIVE SOLUTION
+          </span>
         </div>
-
-        {/* Bottom Footer */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: "1px solid rgba(255, 255, 255, 0.12)",
-            paddingTop: "24px",
+            width: "52px",
+            height: "3px",
+            backgroundColor: "#C6A15B",
+            marginBottom: "19px",
+          }}
+        />
+        <h1
+          style={{
+            margin: 0,
+            fontSize: "35px",
+            lineHeight: 1.16,
+            fontWeight: 700,
+            letterSpacing: "-0.025em",
+            color: "#F4EBDD",
           }}
         >
-          <span style={{ fontSize: "15px", color: "#888888", letterSpacing: "0.08em" }}>
-            www.afshacreative.in
+          Bespoke Metal Gates,
+          <br />
+          Architectural Railings
+          <br />
+          &amp; Custom Metalwork
+        </h1>
+        <p
+          style={{
+            margin: "16px 0 18px",
+            fontSize: "15px",
+            lineHeight: 1.4,
+            color: "#F4EBDD",
+          }}
+        >
+          Crafting premium metalwork for distinctive spaces.
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
+          <span style={{ fontSize: "12px", color: "#E8D6B5" }}>
+            Custom Gates  ·  Stair Railings
           </span>
-          <span style={{ fontSize: "14px", color: "#D6A36F", letterSpacing: "0.14em", textTransform: "uppercase" }}>
-            Request a Custom Estimate
+          <span style={{ fontSize: "12px", color: "#E8D6B5" }}>
+            Balcony Railings  ·  Architectural Metalwork
           </span>
         </div>
+        <span
+          style={{
+            marginTop: "24px",
+            fontSize: "12px",
+            letterSpacing: "0.04em",
+            color: "#C6A15B",
+          }}
+        >
+          MORADABAD, UTTAR PRADESH, INDIA
+        </span>
       </div>
-    ),
+    </div>,
     size
   );
 }
