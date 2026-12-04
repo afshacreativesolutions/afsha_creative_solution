@@ -545,6 +545,8 @@ export async function getAdminIntegrationsStatus() {
   const metaPixelConfigured = Boolean(pixelId);
   const gtmConfigured = Boolean(process.env.NEXT_PUBLIC_GTM_ID);
   const googleAdsConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID);
+  const clarityProjectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "znukpa576p";
+  const clarityConfigured = Boolean(clarityProjectId);
 
   return {
     supabase: {
@@ -593,6 +595,13 @@ export async function getAdminIntegrationsStatus() {
       name: "Google Ads Tag",
       configured: googleAdsConfigured,
       details: googleAdsConfigured ? `Active (${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID})` : "Optional",
+    },
+    clarity: {
+      name: "Microsoft Clarity",
+      configured: clarityConfigured,
+      details: clarityConfigured
+        ? `Active (${clarityProjectId}) with Consent Mode v2`
+        : "NEXT_PUBLIC_CLARITY_PROJECT_ID not set",
     },
   };
 }

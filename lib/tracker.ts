@@ -1,3 +1,4 @@
+import Clarity from "@microsoft/clarity";
 import { readStoredConsent, getOrCreateVisitorId, getOrCreateSessionId } from "./consent-store";
 
 export type AllowedEventName =
@@ -67,6 +68,16 @@ const SENSITIVE_PROPERTY_KEYS = new Set([
   "customerlocation",
   "address",
   "attachment",
+]);
+
+const CLARITY_UPGRADE_EVENTS = new Set<AllowedEventName>([
+  "quote_form_submit",
+  "enquiry_form_success",
+  "product_enquiry_form_success",
+  "contact_form_submit",
+  "whatsapp_click",
+  "product_whatsapp_click",
+  "phone_click",
 ]);
 
 export function sanitizeAnalyticsProperties(
@@ -149,6 +160,7 @@ export async function trackEvent(
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     fbq?: (...args: unknown[]) => void;
+    clarity?: (...args: unknown[]) => void;
   };
 
   if (typeof w.gtag === "function" && (!consent || consent.categories.analytics)) {
@@ -194,7 +206,27 @@ export async function trackEvent(
     }
   }
 
-  // 3. First-party analytics ingestion API
+  // 3. Microsoft Clarity event, tag, identify, and session upgrade bridge
+  if (typeof w.clarity === "function" && (!consent || consent.categories.analytics)) {
+    if (eventName === "page_view") {
+      if (consent?.categories.analytics) {
+        Clarity.identify(visitorId, sessionId, window.location.pathname);
+      }
+      if (attribution.utmSource) Clarity.setTag("utm_source", attribution.utmSource);
+      if (attribution.utmMedium) Clarity.setTag("utm_medium", attribution.utmMedium);
+      if (attribution.utmCampaign) Clarity.setTag("utm_campaign", attribution.utmCampaign);
+    } else if (eventName !== "session_start") {
+      Clarity.event(eventName);
+      for (const [key, val] of Object.entries(safeProperties)) {
+        Clarity.setTag(key, String(val));
+      }
+      if (CLARITY_UPGRADE_EVENTS.has(eventName)) {
+        Clarity.upgrade(eventName);
+      }
+    }
+  }
+
+  // 4. First-party analytics ingestion API
   try {
     if (navigator.sendBeacon) {
       const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });

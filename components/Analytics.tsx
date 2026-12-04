@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
+import Clarity from "@microsoft/clarity";
 import { useOptionalConsent } from "@/components/consent/ConsentProvider";
+import { getOrCreateSessionId, getOrCreateVisitorId } from "@/lib/consent-store";
 
 const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-E6KH865KY2";
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MXCFXXJR";
@@ -55,6 +57,22 @@ export default function Analytics() {
       }
     };
   }, [tagsReady]);
+
+  useEffect(() => {
+    if (!tagsReady || !clarityId) return;
+    Clarity.init(clarityId);
+    Clarity.consentV2({
+      ad_Storage: hasAdvertisingConsent ? "granted" : "denied",
+      analytics_Storage: hasAnalyticsConsent ? "granted" : "denied",
+    });
+    if (hasAnalyticsConsent) {
+      Clarity.identify(
+        getOrCreateVisitorId(),
+        getOrCreateSessionId(),
+        window.location.pathname
+      );
+    }
+  }, [tagsReady, hasAdvertisingConsent, hasAnalyticsConsent]);
 
   return (
     <>
@@ -137,23 +155,6 @@ export default function Analytics() {
             fbq('init', '${metaPixelId}');
             fbq('consent', 'grant');
             fbq('track', 'PageView');
-          `}
-        </Script>
-      )}
-
-      {/* 6. Microsoft Clarity (with Consent Mode v2) */}
-      {tagsReady && clarityId && (
-        <Script id="microsoft-clarity" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
-              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "${clarityId}");
-            window.clarity("consentv2", {
-              ad_Storage: "${hasAdvertisingConsent ? "granted" : "denied"}",
-              analytics_Storage: "${hasAnalyticsConsent ? "granted" : "denied"}"
-            });
           `}
         </Script>
       )}

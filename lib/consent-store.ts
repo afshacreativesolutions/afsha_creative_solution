@@ -1,3 +1,4 @@
+import Clarity from "@microsoft/clarity";
 import {
   ConsentCategories,
   ConsentState,
@@ -120,7 +121,7 @@ export function applyGoogleConsent(categories: ConsentCategories) {
   }
 
   if (typeof w.clarity === "function") {
-    w.clarity("consentv2", {
+    Clarity.consentV2({
       ad_Storage: categories.advertising ? "granted" : "denied",
       analytics_Storage: categories.analytics ? "granted" : "denied",
     });
