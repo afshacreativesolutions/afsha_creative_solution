@@ -99,6 +99,7 @@ export function applyGoogleConsent(categories: ConsentCategories) {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     fbq?: (...args: unknown[]) => void;
+    clarity?: (...args: unknown[]) => void;
   };
 
   if (typeof w.gtag === "function") {
@@ -116,5 +117,12 @@ export function applyGoogleConsent(categories: ConsentCategories) {
     if (categories.advertising) {
       w.fbq("track", "PageView");
     }
+  }
+
+  if (typeof w.clarity === "function") {
+    w.clarity("consentv2", {
+      ad_Storage: categories.advertising ? "granted" : "denied",
+      analytics_Storage: categories.analytics ? "granted" : "denied",
+    });
   }
 }

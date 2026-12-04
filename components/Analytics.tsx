@@ -8,9 +8,11 @@ const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-E6KH865KY2";
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MXCFXXJR";
 const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1790160535434214";
 const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "znukpa576p";
 
 export default function Analytics() {
   const consentState = useOptionalConsent();
+  const hasAnalyticsConsent = consentState?.consent?.categories.analytics === true;
   const hasAdvertisingConsent = consentState?.consent?.categories.advertising === true;
   const [tagsReady, setTagsReady] = useState(false);
 
@@ -135,6 +137,23 @@ export default function Analytics() {
             fbq('init', '${metaPixelId}');
             fbq('consent', 'grant');
             fbq('track', 'PageView');
+          `}
+        </Script>
+      )}
+
+      {/* 6. Microsoft Clarity (with Consent Mode v2) */}
+      {tagsReady && clarityId && (
+        <Script id="microsoft-clarity" strategy="afterInteractive">
+          {`
+            (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "${clarityId}");
+            window.clarity("consentv2", {
+              ad_Storage: "${hasAdvertisingConsent ? "granted" : "denied"}",
+              analytics_Storage: "${hasAnalyticsConsent ? "granted" : "denied"}"
+            });
           `}
         </Script>
       )}
