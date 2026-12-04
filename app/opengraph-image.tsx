@@ -106,8 +106,6 @@ export default async function OpenGraphImage() {
           Metal Gates,
           <br />
           Architectural Railings
-          <br />
-          &amp; Custom Metalwork
         </h1>
         <p
           style={{
